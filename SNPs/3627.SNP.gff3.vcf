@@ -1,0 +1,24 @@
+##fileformat=VCFv4.1
+##fileDate=20140910
+##source="LifeScope(tm) 2.5 diBayes"
+##reference=/data/results/projects/lifescope/NDP1_ubccan_wc_solid_2014_08_22_1_ND25/3627/temp/dibayes/3627/refsplit/chr1_1.fa
+##contig=<ID=chr1>
+##contig=<ID=chr4>
+##contig=<ID=chr12>
+##contig=<ID=chr16>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total Depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=GQ,Number=1,Type=Float,Description="Genotype Quality">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read Depth">
+##FORMAT=<ID=FDP,Number=1,Type=Integer,Description="Filtered Read Depth">
+##FORMAT=<ID=AD,Number=.,Type=Integer,Description="Allelic depths for the REF and ALT alleles in the order listed in the ALT field">
+##FORMAT=<ID=AST,Number=.,Type=Integer,Description="Allelic unique start positions for the REF and ALT alleles in the order listed in the ALT field">
+##FORMAT=<ID=AMQV,Number=.,Type=Integer,Description="Allelic average base qv for the REF and ALT alleles in the order listed  in the ALT field">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	Unknown
+chr1	205739192	.	T	C	.	PASS	DP=3	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:24:3:3:0,3:0,3:0,28
+chr4	90753960	.	C	T	.	PASS	DP=21	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:0:21:3:1,2:1,2:30,28
+chr4	90756421	.	G	C	.	PASS	DP=9	GT:GQ:DP:FDP:AD:AST:AMQV	0/1:10:9:4:1,3:1,2:31,31
+chr4	90760221	.	A	C	.	PASS	DP=12	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:24:12:3:0,3:0,2:0,27
+chr4	90760828	.	C	T	.	PASS	DP=3	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:0:3:3:1,2:1,2:31,30
+chr12	40761931	.	A	C	.	PASS	DP=5	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:24:5:4:0,3:0,2:0,25
+chr16	29826538	.	T	C	.	PASS	DP=3	GT:GQ:DP:FDP:AD:AST:AMQV	1/1:24:3:3:0,3:0,3:0,30
