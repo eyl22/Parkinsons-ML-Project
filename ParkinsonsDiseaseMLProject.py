@@ -174,7 +174,8 @@ X_for_pca_test = standard_scaler.transform(X_genes_imputed_scaled.loc[test_idx])
 max_components = min(20, X_for_pca_train.shape[0], X_for_pca_train.shape[1])
 nComp = max_components
  
-pca = PCA(n_components=nComp)
+# FORCE deterministic PCA by using the "full" solver (per course notes: svd_solver controls PCA algorithm)
+pca = PCA(n_components=nComp, svd_solver="full")
 X_pca_train = pca.fit_transform(X_for_pca_train)
 X_pca_test = pca.transform(X_for_pca_test)
  
