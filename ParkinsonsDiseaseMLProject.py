@@ -2,7 +2,6 @@ import os
 import numpy as np
 import pandas as pd
 
-# Preprocessing and modeling tools
 from sklearn.model_selection import train_test_split, KFold, cross_validate
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from sklearn.impute import KNNImputer
@@ -14,10 +13,8 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
 
-# ==============================================================
-# 0. Build patient × SNP matrix from all VCF files in SNPs/ (DETERMINISTIC)
-# ==============================================================
 
+# 0. Build patient × SNP matrix from all VCF files in SNPs/ (DETERMINISTIC)
 snps_folder = "SNPs"
 
 # SORT file order so patient rows are built in the same order on Mac + PC
@@ -83,10 +80,8 @@ print("\nGenotype matrix shape (patients x variants):", genotype_matrix.shape)
 print(genotype_matrix.head())
 
 
-# ==============================================================
-# 1. Create "gene_expr" and simple metadata (all PD for now)
-# ==============================================================
 
+# 1. Create "gene_expr" and simple metadata (all PD for now)
 gene_expr = genotype_matrix.copy()
 gene_expr.reset_index(inplace=True)
 gene_expr.rename(columns={"index": "Patient_ID"}, inplace=True)
@@ -103,10 +98,8 @@ data = pd.merge(gene_expr, metadata, on=id_col, how="inner")
 pd_data = data[data[diagnosis_col] == "PD"].reset_index(drop=True)
 
 
-# ==============================================================
-# 2. Separate SNP features from metadata (DETERMINISTIC)
-# ==============================================================
 
+# 2. Separate SNP features from metadata (DETERMINISTIC)
 meta_cols = [id_col, diagnosis_col]
 gene_cols = sorted([col for col in pd_data.columns if col not in meta_cols])
 
@@ -123,19 +116,15 @@ print("\nNumber of PD patients:", X_genes_raw.shape[0])
 print("Number of SNP features:", X_genes_raw.shape[1])
 
 
-# ==============================================================
-# 3. Train-test split FIRST (80% train, 20% test) to avoid leakage
-# ==============================================================
 
+# 3. Train-test split FIRST (80% train, 20% test) to avoid leakage
 train_idx, test_idx = train_test_split(
     X_genes_raw.index, test_size=0.20, random_state=123, shuffle=True
 )
 
 
-# ==============================================================
-# 4. Handle missing values using MinMaxScaler + KNNImputer (fit on train only)
-# ==============================================================
 
+# 4. Handle missing values using MinMaxScaler + KNNImputer (fit on train only)
 minmax_scaler = MinMaxScaler()
 X_train_scaled = minmax_scaler.fit_transform(X_genes_raw.loc[train_idx])
 X_test_scaled = minmax_scaler.transform(X_genes_raw.loc[test_idx])
@@ -152,19 +141,15 @@ print("\nAfter KNN imputation, sample of SNP data:")
 print(X_genes_imputed_scaled.sample(n=min(5, len(X_genes_imputed_scaled)), random_state=123))
 
 
-# ==============================================================
-# 5. Standardize for PCA / clustering (fit on train only)
-# ==============================================================
 
+# 5. Standardize for PCA / clustering (fit on train only)
 standard_scaler = StandardScaler()
 X_for_pca_train = standard_scaler.fit_transform(X_genes_imputed_scaled.loc[train_idx])
 X_for_pca_test = standard_scaler.transform(X_genes_imputed_scaled.loc[test_idx])
 
 
-# ==============================================================
-# 6. PCA: scree/explained-variance *numbers* (no graphs), then pick nComp
-# ==============================================================
 
+# 6. PCA: scree/explained-variance *numbers* (no graphs), then pick nComp
 max_components = min(30, X_for_pca_train.shape[0], X_for_pca_train.shape[1])
 
 pca_full = PCA(n_components=max_components, svd_solver="full")
@@ -199,10 +184,8 @@ X_pca[train_idx, :] = X_pca_train
 X_pca[test_idx, :] = X_pca_test
 
 
-# ==============================================================
-# 7. Confirm k using elbow (inertia) + silhouette (no graphs), then FIX k=3
-# ==============================================================
 
+# 7. Confirm k using elbow (inertia) + silhouette (no graphs), then FIX k=3
 k_values = range(2, 7)  # 2–6
 inertias = []
 avg_silhouette = []
@@ -217,7 +200,7 @@ print("\nElbow + silhouette (TRAIN PCA) summary:")
 for k, iner, sil in zip(list(k_values), inertias, avg_silhouette):
     print(f"k={k}  inertia={iner:.3f}  avg_silhouette={sil:.3f}")
 
-# You decided to use k=3 for subtypes
+# Decided to use k=3
 nClusters = 3
 print("\nUsing fixed k for subtypes:", nClusters)
 
@@ -237,10 +220,8 @@ if nClusters > 1 and X_pca_train.shape[0] > nClusters and len(np.unique(kmeans.l
     print("Silhouette score (TRAIN only):", round(float(sil_train), 3))
 
 
-# ==============================================================
-# 8. Supervised model: predict subtype using PCA features + logistic regression
-# ==============================================================
 
+# 8. Supervised model: predict subtype using PCA features + logistic regression
 X_train = X_pca_train
 X_test = X_pca_test
 
@@ -266,10 +247,8 @@ print("Macro Recall:", round(float(recall), 3))
 print("Kappa:", round(float(kappa), 3))
 
 
-# ==============================================================
-# 8B. Cross-validation check on TRAIN (PDF-style evaluation pattern)
-# ==============================================================
 
+# 8B. Cross-validation check on TRAIN (PDF-style evaluation pattern)
 kf = KFold(n_splits=10, shuffle=True, random_state=123)
 cv_out = cross_validate(
     LogisticRegression(max_iter=1000),
@@ -285,10 +264,8 @@ print("\n10-fold CV accuracy on TRAIN (mean ± std):",
       round(float(np.std(cv_out["test_accuracy"])), 3))
 
 
-# ==============================================================
-# 9. Save subtype labels + SNP data
-# ==============================================================
 
+# 9. Save subtype labels + SNP data
 output = pd.concat([meta_pd[[id_col, "Subtype"]], X_genes_imputed_scaled], axis=1)
 
 out_name = "parkinsons_subtypes_with_snps.csv"
@@ -296,4 +273,4 @@ out_path = os.path.join(os.getcwd(), out_name)
 
 print("\nSaving to:", out_path)
 output.to_csv(out_path, index=False)
-print("Saved subtypes + SNP data to", out_path)
+print("Saved subtypes + SNP data to", out_path) 

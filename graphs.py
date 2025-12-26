@@ -176,7 +176,7 @@ print("Variance explained by chosen PCs (sum):", round(float(np.sum(pca.explaine
 inertias = []
 avg_silhouette = []
 
-k_values = range(2, 5)  # graphs for k=2..4 (you can widen if needed)
+k_values = range(2, 11)  # graphs for k=2..4 (you can widen if needed)
 
 for k in k_values:
     km = KMeans(n_clusters=k, random_state=123, n_init=10)

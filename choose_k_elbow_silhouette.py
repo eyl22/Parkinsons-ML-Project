@@ -143,7 +143,7 @@ print("Variance explained by first few PCs:", np.round(pca.explained_variance_ra
 # 4. Elbow + Silhouette over a range of k (2..15)
 # ==============================================================
 
-k_values = list(range(2, 16))  # 2..15
+k_values = list(range(2, 11))  # 2..15
 results = []
 
 for k in k_values:
