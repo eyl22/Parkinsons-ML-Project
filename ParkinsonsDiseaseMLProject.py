@@ -4,14 +4,13 @@ import pandas as pd
 
 from sklearn.model_selection import train_test_split, KFold, cross_validate
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
-from sklearn.impute import KNNImputer
+from sklearn.impute import KNNImputer, SimpleImputer
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn import metrics
 
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
-
 
 
 # 0. Build patient × SNP matrix from all VCF files in SNPs/ (DETERMINISTIC)
@@ -67,7 +66,13 @@ for fname in vcf_files:
     all_rows.append(row)
 
 # Combine all patients
-genotype_matrix = pd.concat(all_rows, axis=0).fillna(0)
+genotype_matrix = pd.concat(all_rows, axis=0)
+simple_imputer = SimpleImputer(strategy="constant", fill_value=0)
+genotype_matrix = pd.DataFrame(
+    simple_imputer.fit_transform(genotype_matrix),
+    index=genotype_matrix.index,
+    columns=genotype_matrix.columns
+)
 
 # LOCK row ordering by sorting patient IDs
 genotype_matrix.index = genotype_matrix.index.astype(str)
@@ -75,7 +80,6 @@ genotype_matrix = genotype_matrix.sort_index()
 
 # LOCK column ordering by sorting variant IDs
 genotype_matrix = genotype_matrix.reindex(sorted(genotype_matrix.columns), axis=1)
-
 print("\nGenotype matrix shape (patients x variants):", genotype_matrix.shape)
 print(genotype_matrix.head())
 
@@ -242,8 +246,8 @@ recall = metrics.recall_score(y_test, y_pred, average="macro", zero_division=0)
 kappa = metrics.cohen_kappa_score(y_test, y_pred)
 
 print("Accuracy:", round(float(accuracy), 3))
-print("Macro Precision:", round(float(precision), 3))
-print("Macro Recall:", round(float(recall), 3))
+print("Precision:", round(float(precision), 3))
+print("Recall:", round(float(recall), 3))
 print("Kappa:", round(float(kappa), 3))
 
 
@@ -273,4 +277,5 @@ out_path = os.path.join(os.getcwd(), out_name)
 
 print("\nSaving to:", out_path)
 output.to_csv(out_path, index=False)
-print("Saved subtypes + SNP data to", out_path) 
+print("Saved subtypes + SNP data to", out_path)
+
