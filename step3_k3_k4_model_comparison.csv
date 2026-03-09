@@ -1,0 +1,3 @@
+k,KMeans_Silhouette,KMeans_Min_Cluster_Size,KMeans_Max_Cluster_Size,KMeans_Cluster_Sizes_Sorted,GMM_Hard_Silhouette,GMM_Hard_Cluster_Sizes_Sorted,GMM_Mean_Max_Prob,GMM_Median_Max_Prob,High_Confidence_Count,High_Confidence_Fraction,Borderline_Count,Borderline_Fraction,GMM_to_KMeans_Mapping_Score
+3,0.09971708621674384,2,526,"[526, 205, 2]",0.06856502654491597,"[496, 147, 90]",0.9999388284763376,1.0,733,1.0,0,0.0,56.95340142498311
+4,0.1038409558220291,2,434,"[434, 177, 120, 2]",0.07021532379167038,"[464, 126, 99, 44]",1.0,1.0,733,1.0,0,0.0,53.10881414555223

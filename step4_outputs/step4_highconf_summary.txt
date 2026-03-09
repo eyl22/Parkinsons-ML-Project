@@ -1,0 +1,49 @@
+STEP 4 SUMMARY: high_confidence_only
+======================================================================
+
+Subtype-file patients: 339
+Patients in baseline final dataset: 339
+Patients in longitudinal motor dataset: 286
+Subtype counts:
+{0: 68, 1: 72, 2: 108, 3: 91}
+
+MOTOR BASELINE RESULTS
+     outcome  n_nonmissing     kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  UPDRS3_BL           308  0.84631  0.880135       0.998756         283       21.171875           64       21.424242           66           20.35          100       20.679487           78
+
+NON-MOTOR BASELINE RESULTS
+               outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0              MoCA_BL           336  0.263853  0.353643       0.393361         299       27.455882           68       27.211268           71       26.925926          108       26.831461           89
+1         SCOPA_AUT_BL           308  0.047542  0.136290       0.261641         299       12.734375           64       12.696970           66       12.230000          100       15.346154           78
+2           Epworth_BL           307  0.693251  0.830741       0.855054         299        5.687500           64        5.545455           66        5.960000          100        5.545455           77
+3               RBD_BL           308  0.242597  0.243160       0.308450         299        0.625000           64        0.666667           66        0.630000          100        0.512821           78
+4               GDS_BL           308  0.153760  0.433098       0.339239         299        5.328125           64        5.227273           66        5.090000          100        5.448718           78
+5             UPSIT_BL             0       NaN       NaN            NaN           0             NaN            0             NaN            0             NaN            0             NaN            0
+6  FreezingPastWeek_BL           192  0.222585  0.256968       0.321036         189        0.230769           39        0.553191           47        0.475410           61        0.355556           45
+7     FallsPastWeek_BL           192  0.080257  0.074250       0.049034         189        0.000000           39        0.148936           47        0.114754           61        0.044444           45
+8   FreezingPast12M_BL           192  0.458959  0.528688       0.574033         189        0.358974           39        0.617021           47        0.524590           61        0.444444           45
+9      FallsPast12M_BL           192  0.054381  0.027153       0.017728         189        0.153846           39        0.468085           47        0.426230           61        0.266667           45
+
+YEAR 2 DELTA RESULTS
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  Delta_UPDRS3           263  0.025752  0.018486       0.006115         254        7.433962           53        4.789474           57        3.516484           91        7.516129           62
+
+ANNUAL SLOPE RESULTS
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  annual_slope           286  0.335754  0.381506       0.219255         274        1.702113           59        2.338247           61        1.792083           98        2.125025           68
+
+RAPID PROGRESSOR (YEAR 2) OMNIBUS P
+0.00847324442662923
+Rates by subtype:
+{0: 0.6415094339622641, 1: 0.43859649122807015, 2: 0.46153846153846156, 3: 0.6612903225806451}
+
+RAPID PROGRESSOR (ANNUAL SLOPE) OMNIBUS P
+0.25925615658560597
+Rates by subtype:
+{0: 0.1864406779661017, 1: 0.26229508196721313, 2: 0.21428571428571427, 3: 0.3235294117647059}
+
+MIXED MODEL INTERACTION P
+0.06910107394300666
+Mixed model version: random_slope_full
+Mixed model rows: 4341
+Mixed model patients: 274

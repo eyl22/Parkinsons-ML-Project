@@ -345,6 +345,15 @@ patient_subtypes = meta_pd[[id_col, "Subtype"]].copy()
 patient_subtypes.to_csv("patient_subtypes.csv", index=False)
 print("\nSaved patient_subtypes.csv")
 
+# ADDED: create a PATNO-based patient-level subtype assignment file for Step 2
+patient_level_subtypes = meta_pd[[id_col, "Subtype"]].copy()
+patient_level_subtypes["PATNO"] = pd.to_numeric(patient_level_subtypes[id_col], errors="coerce")
+patient_level_subtypes = patient_level_subtypes.dropna(subset=["PATNO"]).copy()
+patient_level_subtypes["PATNO"] = patient_level_subtypes["PATNO"].astype(int)
+patient_level_subtypes = patient_level_subtypes[["PATNO", "Subtype"]].drop_duplicates().sort_values("PATNO")
+patient_level_subtypes.to_csv("patient_level_subtype_assignments.csv", index=False)
+print("Saved patient_level_subtype_assignments.csv")
+
 
 # ============================================================
 # 6. BUILD A TABLE OF UNIQUE VARIANTS FOR ANNOTATION
