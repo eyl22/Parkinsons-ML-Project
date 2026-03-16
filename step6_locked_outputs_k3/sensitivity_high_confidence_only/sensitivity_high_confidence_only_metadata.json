@@ -1,0 +1,33 @@
+{
+  "analysis_name": "sensitivity_high_confidence_only",
+  "n_patients": 525,
+  "n_features": 85,
+  "classes": [
+    0,
+    1,
+    2
+  ],
+  "scorer": "balanced_accuracy",
+  "outer_folds": 5,
+  "inner_folds": 5,
+  "best_params_full_refit": {
+    "clf__C": 0.1,
+    "clf__class_weight": "balanced"
+  },
+  "best_inner_score_full_refit": 0.8834161953414826,
+  "summary_metrics": {
+    "N": 525.0,
+    "Num_Subtypes": 3.0,
+    "Accuracy": 0.8876190476190476,
+    "Balanced_Accuracy": 0.8806976910959428,
+    "Macro_F1": 0.8827276643198411,
+    "Weighted_F1": 0.8874366068508687,
+    "Macro_OVR_AUROC": 0.9734766450197547,
+    "Log_Loss": 0.3015401211900519,
+    "Mean_Max_Pred_Prob": 0.8918067718832762,
+    "Median_Max_Pred_Prob": 0.9712331615213747,
+    "Frac_Max_Prob_ge_0_70": 0.8609523809523809,
+    "Frac_Max_Prob_ge_0_80": 0.7866666666666666,
+    "Frac_Max_Prob_ge_0_90": 0.6723809523809524
+  }
+}

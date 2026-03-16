@@ -1,0 +1,21 @@
+{
+  "n_patients": 733,
+  "n_features": 85,
+  "classes": [
+    0,
+    1,
+    2
+  ],
+  "subtype_counts": {
+    "0": 304,
+    "1": 197,
+    "2": 232
+  },
+  "high_confidence_counts": {
+    "1": 525,
+    "0": 208
+  },
+  "pathway_file": "patient_by_pathway_burden.csv",
+  "subtype_file": "step3_patient_subtypes.csv",
+  "confidence_file": "step3_patient_subtypes_with_confidence.csv"
+}

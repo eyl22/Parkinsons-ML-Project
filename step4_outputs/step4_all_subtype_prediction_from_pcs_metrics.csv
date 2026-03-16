@@ -1,0 +1,2 @@
+n_patients,n_pcs_used,pcs_used,cv_folds,cv_accuracy,cv_balanced_accuracy,cv_macro_f1,majority_baseline_accuracy,majority_baseline_balanced_accuracy
+420,10,"Genetic_PRS_PC1,Genetic_PRS_PC2,Genetic_PRS_PC3,Genetic_PRS_PC4,Genetic_PRS_PC5,Genetic_PRS_PC6,Genetic_PRS_PC7,Genetic_PRS_PC8,Genetic_PRS_PC9,Genetic_PRS_PC10",5,0.24047619047619048,0.2444822342874728,0.24041573889948925,0.28095238095238095,0.25

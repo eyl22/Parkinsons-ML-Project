@@ -1,24 +1,23 @@
                            Logit Regression Results                           
 ==============================================================================
-Dep. Variable:     Fast_Progressor_Y2   No. Observations:                  328
-Model:                          Logit   Df Residuals:                      317
-Method:                           MLE   Df Model:                           10
-Date:                Mon, 09 Mar 2026   Pseudo R-squ.:                 0.04225
-Time:                        15:09:31   Log-Likelihood:                -216.91
-converged:                       True   LL-Null:                       -226.47
-Covariance Type:            nonrobust   LLR p-value:                   0.03858
+Dep. Variable:     Fast_Progressor_Y2   No. Observations:                  334
+Model:                          Logit   Df Residuals:                      324
+Method:                           MLE   Df Model:                            9
+Date:                Mon, 16 Mar 2026   Pseudo R-squ.:                 0.03941
+Time:                        15:14:50   Log-Likelihood:                -221.26
+converged:                       True   LL-Null:                       -230.34
+Covariance Type:            nonrobust   LLR p-value:                   0.03343
 ==========================================================================================
                              coef    std err          z      P>|z|      [0.025      0.975]
 ------------------------------------------------------------------------------------------
-Intercept                 -1.3098      0.791     -1.655      0.098      -2.861       0.241
-C(Subtype)[T.1]           -0.6291      0.343     -1.836      0.066      -1.301       0.042
-C(Subtype)[T.2]           -0.6225      0.326     -1.909      0.056      -1.262       0.017
-C(Subtype)[T.3]            0.0369      0.350      0.105      0.916      -0.650       0.723
-C(Sex)[T.Male]             0.4463      0.246      1.816      0.069      -0.035       0.928
-Age_BL                     0.0242      0.012      2.027      0.043       0.001       0.048
-Disease_Duration_Years     0.1270      0.211      0.603      0.547      -0.286       0.540
-LEDD_BL                -8.491e-05      0.001     -0.113      0.910      -0.002       0.001
-Genetic_PRS_PC1            0.1923      0.143      1.341      0.180      -0.089       0.473
-Genetic_PRS_PC2           -0.0386      0.105     -0.369      0.712      -0.244       0.167
-Genetic_PRS_PC3           -0.0418      0.185     -0.227      0.821      -0.404       0.320
+Intercept                 -1.1296      0.781     -1.447      0.148      -2.660       0.401
+C(Subtype)[T.1]           -0.6984      0.339     -2.060      0.039      -1.363      -0.034
+C(Subtype)[T.2]           -0.6064      0.322     -1.881      0.060      -1.238       0.025
+C(Subtype)[T.3]            0.0166      0.348      0.048      0.962      -0.665       0.698
+C(Sex)[T.Male]             0.4484      0.242      1.852      0.064      -0.026       0.923
+Age_BL                     0.0214      0.012      1.826      0.068      -0.002       0.044
+Disease_Duration_Years     0.1567      0.206      0.759      0.448      -0.248       0.561
+Genetic_PRS_PC1            0.1173      0.114      1.028      0.304      -0.106       0.341
+Genetic_PRS_PC2            0.0055      0.092      0.059      0.953      -0.175       0.186
+Genetic_PRS_PC3           -0.0636      0.182     -0.349      0.727      -0.420       0.293
 ==========================================================================================

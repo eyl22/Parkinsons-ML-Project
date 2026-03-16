@@ -1,0 +1,15 @@
+APPROXIMATE SUBGROUP-ONLY RE-CLUSTERING
+======================================================================
+Patients used: 283
+Features used: 85
+PCA components used: 10
+Clusters used: 4
+Adjusted Rand Index vs original subtype labels: 0.3935
+Best-match accuracy vs original subtype labels: 0.6714
+Silhouette: 0.1508
+
+subgroup_recluster   0   1   2   3
+original_subtype                  
+0                   90   0   0  39
+1                   13  55   2   9
+2                   18   1  45  11

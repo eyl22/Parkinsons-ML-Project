@@ -1,36 +1,35 @@
 Mixed model succeeded using: random_slope_full
-Formula: NP3TOT ~ time_years * C(Subtype) + Age_BL + C(Sex) + Disease_Duration_Years + LEDD_BL + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3
+Formula: NP3TOT ~ time_years * C(Subtype) + Age_BL + C(Sex) + Disease_Duration_Years + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3
 Random effects formula: ~time_years
-Rows used: 5685
-Patients used: 360
+Rows used: 5776
+Patients used: 368
 
                 Mixed Linear Model Regression Results
 =====================================================================
 Model:                MixedLM     Dependent Variable:     NP3TOT     
-No. Observations:     5685        Method:                 REML       
-No. Groups:           360         Scale:                  52.4277    
-Min. group size:      4           Log-Likelihood:         -20191.8532
+No. Observations:     5776        Method:                 REML       
+No. Groups:           368         Scale:                  52.1772    
+Min. group size:      4           Log-Likelihood:         -20496.4857
 Max. group size:      23          Converged:              Yes        
-Mean group size:      15.8                                           
+Mean group size:      15.7                                           
 ---------------------------------------------------------------------
                            Coef.  Std.Err.   z    P>|z| [0.025 0.975]
 ---------------------------------------------------------------------
-Intercept                   4.827    3.047  1.584 0.113 -1.144 10.799
-C(Subtype)[T.1]            -0.746    1.340 -0.557 0.578 -3.372  1.880
-C(Subtype)[T.2]            -0.618    1.267 -0.487 0.626 -3.101  1.866
-C(Subtype)[T.3]             1.106    1.354  0.817 0.414 -1.548  3.761
-C(Sex)[T.Male]              1.983    0.951  2.085 0.037  0.119  3.848
-time_years                  1.582    0.214  7.397 0.000  1.163  2.001
-time_years:C(Subtype)[T.1]  0.669    0.292  2.292 0.022  0.097  1.241
-time_years:C(Subtype)[T.2]  0.149    0.278  0.534 0.593 -0.397  0.694
-time_years:C(Subtype)[T.3]  0.410    0.293  1.400 0.162 -0.164  0.984
-Age_BL                      0.209    0.046  4.559 0.000  0.119  0.299
-Disease_Duration_Years      2.402    0.798  3.010 0.003  0.838  3.966
-LEDD_BL                     0.004    0.003  1.281 0.200 -0.002  0.010
-Genetic_PRS_PC1             0.667    0.455  1.468 0.142 -0.224  1.559
-Genetic_PRS_PC2            -0.225    0.358 -0.629 0.530 -0.928  0.477
-Genetic_PRS_PC3             1.386    0.692  2.003 0.045  0.030  2.743
-Group Var                  63.922    0.783                           
-Group x time_years Cov     -1.899    0.125                           
-time_years Var              2.729    0.041                           
+Intercept                   5.389    2.998  1.798 0.072 -0.487 11.264
+C(Subtype)[T.1]            -0.597    1.314 -0.455 0.649 -3.172  1.978
+C(Subtype)[T.2]            -0.527    1.247 -0.422 0.673 -2.970  1.917
+C(Subtype)[T.3]             1.234    1.331  0.928 0.354 -1.374  3.843
+C(Sex)[T.Male]              1.958    0.934  2.098 0.036  0.129  3.788
+time_years                  1.603    0.211  7.605 0.000  1.190  2.017
+time_years:C(Subtype)[T.1]  0.641    0.288  2.221 0.026  0.075  1.206
+time_years:C(Subtype)[T.2]  0.121    0.275  0.442 0.659 -0.417  0.660
+time_years:C(Subtype)[T.3]  0.408    0.290  1.407 0.159 -0.160  0.977
+Age_BL                      0.208    0.045  4.653 0.000  0.121  0.296
+Disease_Duration_Years      2.377    0.777  3.058 0.002  0.854  3.901
+Genetic_PRS_PC1             0.580    0.421  1.378 0.168 -0.245  1.406
+Genetic_PRS_PC2            -0.163    0.344 -0.474 0.636 -0.836  0.511
+Genetic_PRS_PC3             1.344    0.685  1.961 0.050  0.001  2.688
+Group Var                  63.141    0.766                           
+Group x time_years Cov     -1.732    0.122                           
+time_years Var              2.712    0.041                           
 =====================================================================

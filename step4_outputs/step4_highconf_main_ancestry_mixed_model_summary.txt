@@ -1,0 +1,33 @@
+Mixed model succeeded using: random_slope_full
+Formula: NP3TOT ~ time_years * C(Subtype) + Age_BL + C(Sex) + Disease_Duration_Years + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3
+Random effects formula: ~time_years
+Rows used: 3914
+Patients used: 248
+
+                Mixed Linear Model Regression Results
+=====================================================================
+Model:                MixedLM     Dependent Variable:     NP3TOT     
+No. Observations:     3914        Method:                 REML       
+No. Groups:           248         Scale:                  52.2190    
+Min. group size:      4           Log-Likelihood:         -13896.5380
+Max. group size:      23          Converged:              Yes        
+Mean group size:      15.8                                           
+---------------------------------------------------------------------
+                           Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+---------------------------------------------------------------------
+Intercept                   6.698    3.502  1.913 0.056 -0.166 13.562
+C(Subtype)[T.1]             0.985    1.321  0.745 0.456 -1.604  3.573
+C(Subtype)[T.2]            -1.743    1.295 -1.346 0.178 -4.282  0.796
+C(Sex)[T.Male]              1.407    1.193  1.180 0.238 -0.931  3.745
+time_years                  2.122    0.187 11.330 0.000  1.755  2.490
+time_years:C(Subtype)[T.1] -0.304    0.298 -1.019 0.308 -0.888  0.281
+time_years:C(Subtype)[T.2] -0.092    0.298 -0.307 0.759 -0.676  0.493
+Age_BL                      0.188    0.054  3.511 0.000  0.083  0.293
+Disease_Duration_Years      3.354    0.964  3.481 0.000  1.466  5.243
+Genetic_PRS_PC1             0.772    0.554  1.393 0.164 -0.314  1.857
+Genetic_PRS_PC2             0.056    0.816  0.069 0.945 -1.543  1.655
+Genetic_PRS_PC3             1.480    0.831  1.781 0.075 -0.148  3.108
+Group Var                  63.004    0.941                           
+Group x time_years Cov     -1.535    0.158                           
+time_years Var              3.008    0.054                           
+=====================================================================

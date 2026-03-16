@@ -1,0 +1,2 @@
+n_patients,n_features_used,n_pca_components_used,n_clusters,adjusted_rand_index_vs_original_subtypes,best_match_accuracy_vs_original_subtypes,silhouette_in_subgroup_recluster,note
+283,85,10,4,0.3935378329263607,0.6713780918727915,0.15075817620992696,Approximate subgroup-only re-clustering. Best if OPTIONAL_FEATURE_MATRIX_FILE matches the Step 3 input matrix.

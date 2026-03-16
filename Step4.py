@@ -1,5 +1,6 @@
 # ============================================================
-# STEP 4: CLINICAL UTILITY & OUTCOME PREDICTION
+# STEP 4: CLINICAL UTILITY, OUTCOME PREDICTION,
+# AND STRONGER ANCESTRY-SENSITIVE VALIDATION
 # Updated to use new Step 2 + Step 3 outputs directly
 # Robust mixed-model version
 # ============================================================
@@ -10,8 +11,24 @@ import numpy as np
 import pandas as pd
 
 from scipy import stats
+from scipy.optimize import linear_sum_assignment
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
+
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    adjusted_rand_score,
+    balanced_accuracy_score,
+    confusion_matrix,
+    f1_score,
+    silhouette_score,
+)
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore")
 
@@ -33,18 +50,35 @@ RESTRICT_TO_PD_ONLY = True
 # whether to keep only OFF visits for longitudinal motor analyses
 USE_OFF_PREFERRED_LONGITUDINAL = True
 
+# ancestry validation settings
+ANCESTRY_PC_PREFIX = "Genetic_PRS_PC"
+MIN_PCS_FOR_ANCESTRY_SENSITIVITY = 3
+MAX_PCS_FOR_ANCESTRY_DIAGNOSTICS = 10
+PCS_FOR_PC_ONLY_SUBTYPE_MODEL = 10
+PCS_FOR_PC_DEFINED_GROUPS = 5
+PC_DEFINED_GROUP_K_OPTIONS = [2, 3, 4]
+MIN_MAIN_GROUP_SIZE = 50
+
+# optional external ancestry file if PCs are not already in Step 2 final dataset
+OPTIONAL_ANCESTRY_FILE = os.path.join(DATA_DIR, "PPMI_Project_9001_20250624_08Mar2026.csv")
+
+# optional feature matrix for subgroup-only re-clustering check
+# point this to the SAME patient-by-feature matrix used in Step 3 if possible
+OPTIONAL_FEATURE_MATRIX_FILE = os.path.join(DATA_DIR, "patient_by_pathway_burden.csv")
+EXPECTED_N_SUBTYPES = 4
+RANDOM_STATE = 42
+
 # ============================================================
 # 1. FILE PATHS
 # ============================================================
 
 # ---------- Step 3 outputs ----------
-SUBTYPE_FILE_ALL = os.path.join(DATA_DIR, "step3_patient_subtypes_with_confidence.csv")
+SUBTYPE_FILE_ALL = os.path.join(DATA_DIR, "step3_k4_patient_subtypes_with_confidence.csv")
 SUBTYPE_FILE_HIGHCONF = os.path.join(DATA_DIR, "step3_high_confidence_patient_subtypes.csv")
 
 # ---------- Step 2 outputs ----------
-STEP2_FINAL = os.path.join(DATA_DIR, "step2_clinical_utility_dataset_expanded.csv")
+STEP2_FINAL = os.path.join(DATA_DIR, "step2_clinical_utility_dataset.csv")
 STEP2_LONG = os.path.join(DATA_DIR, "step2_longitudinal_updrs3_dataset.csv")
-STEP2_NONMOTOR = os.path.join(DATA_DIR, "step2_baseline_nonmotor_dataset.csv")
 
 # ---------- Raw status file for PD-only filtering ----------
 STATUS_FILE = os.path.join(DATA_DIR, "Participant_Status_08Mar2026.csv")
@@ -88,7 +122,7 @@ def load_step2_final(path):
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
 
-    pc_cols = [c for c in df.columns if c.startswith("Genetic_PRS_PC")]
+    pc_cols = [c for c in df.columns if c.startswith(ANCESTRY_PC_PREFIX)]
     for c in pc_cols:
         df[c] = pd.to_numeric(df[c], errors="coerce")
 
@@ -122,6 +156,107 @@ def load_status(path):
     df = df.dropna(subset=["PATNO"]).copy()
     df["PATNO"] = df["PATNO"].astype(int)
     return df
+
+
+def load_optional_ancestry_file(path):
+    if not os.path.exists(path):
+        return None
+
+    df = pd.read_csv(path, low_memory=False)
+
+    if "PATNO" not in df.columns:
+        return None
+
+    df["PATNO"] = pd.to_numeric(df["PATNO"], errors="coerce")
+    df = df.dropna(subset=["PATNO"]).copy()
+    df["PATNO"] = df["PATNO"].astype(int)
+
+    pc_cols = [c for c in df.columns if c.startswith(ANCESTRY_PC_PREFIX)]
+    if len(pc_cols) == 0:
+        return None
+
+    keep_cols = ["PATNO"] + pc_cols
+    df = df[keep_cols].copy()
+
+    for c in pc_cols:
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+
+    df = df.drop_duplicates(subset=["PATNO"]).copy()
+    return df
+
+
+def load_optional_feature_matrix(path):
+    if not os.path.exists(path):
+        return None
+
+    df = pd.read_csv(path, low_memory=False)
+
+    if "PATNO" not in df.columns:
+        if "Patient_ID" in df.columns:
+            df = df.rename(columns={"Patient_ID": "PATNO"})
+        else:
+            return None
+
+    df["PATNO"] = pd.to_numeric(df["PATNO"], errors="coerce")
+    df = df.dropna(subset=["PATNO"]).copy()
+    df["PATNO"] = df["PATNO"].astype(int)
+
+    feature_cols = [c for c in df.columns if c != "PATNO"]
+    if len(feature_cols) == 0:
+        return None
+
+    for c in feature_cols:
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+
+    df = df.drop_duplicates(subset=["PATNO"]).copy()
+    return df
+
+
+def attach_ancestry_pcs_if_available(step2_final_df, ancestry_df=None):
+    out = step2_final_df.copy()
+
+    existing_pc_cols = [c for c in out.columns if c.startswith(ANCESTRY_PC_PREFIX)]
+    if len(existing_pc_cols) >= MIN_PCS_FOR_ANCESTRY_SENSITIVITY:
+        return out
+
+    if ancestry_df is None:
+        return out
+
+    ancestry_pc_cols = [c for c in ancestry_df.columns if c.startswith(ANCESTRY_PC_PREFIX)]
+    if len(ancestry_pc_cols) == 0:
+        return out
+
+    merge_cols = ["PATNO"] + ancestry_pc_cols
+    out = out.merge(
+        ancestry_df[merge_cols].drop_duplicates("PATNO"),
+        on="PATNO",
+        how="left",
+        suffixes=("", "_anc")
+    )
+
+    for c in ancestry_pc_cols:
+        anc_col = f"{c}_anc"
+        if anc_col in out.columns:
+            if c not in out.columns:
+                out[c] = out[anc_col]
+            else:
+                out[c] = out[c].fillna(out[anc_col])
+            out = out.drop(columns=[anc_col])
+
+    return out
+
+
+def get_pc_cols(df):
+    pc_cols = [c for c in df.columns if c.startswith(ANCESTRY_PC_PREFIX)]
+    pc_cols_sorted = sorted(
+        pc_cols,
+        key=lambda x: int(x.replace(ANCESTRY_PC_PREFIX, "")) if x.replace(ANCESTRY_PC_PREFIX, "").isdigit() else 999
+    )
+    return pc_cols_sorted
+
+
+def has_minimum_pcs(df, min_n=3):
+    return len(get_pc_cols(df)) >= min_n
 
 
 def pd_only_patnos(status_df):
@@ -160,13 +295,6 @@ def build_exam_state(df):
 
 
 def choose_best_updrs3_visit_row(df):
-    """
-    One row per PATNO + EVENT_ID
-    preference:
-    1. OFF
-    2. non-missing NP3TOT
-    3. non-missing date
-    """
     temp = df.copy()
     temp = build_exam_state(temp)
 
@@ -284,7 +412,7 @@ def fit_ols_omnibus(data, outcome, extra_terms=""):
     if "C(Sex)" in formula and "Sex" in d.columns:
         needed.append("Sex")
 
-    pc_cols = [c for c in d.columns if c.startswith("Genetic_PRS_PC")]
+    pc_cols = [c for c in d.columns if c.startswith(ANCESTRY_PC_PREFIX)]
     for c in pc_cols:
         if c in formula:
             needed.append(c)
@@ -321,7 +449,7 @@ def fit_logit_omnibus(data, outcome, extra_terms=""):
     if "C(Sex)" in formula and "Sex" in d.columns:
         needed.append("Sex")
 
-    pc_cols = [c for c in d.columns if c.startswith("Genetic_PRS_PC")]
+    pc_cols = [c for c in d.columns if c.startswith(ANCESTRY_PC_PREFIX)]
     for c in pc_cols:
         if c in formula:
             needed.append(c)
@@ -429,7 +557,6 @@ def prepare_mixed_model_df(long_df, final_df, pc_cols):
     mixed_cols = [c for c in mixed_cols if c in mixed_df.columns]
     mixed_df = mixed_df[mixed_cols].copy()
 
-    # drop NA for all model variables, not just a subset
     needed = ["PATNO", "NP3TOT", "time_years", "Subtype", "Age_BL", "Sex", "Disease_Duration_Years"]
     if use_ledd:
         needed.append("LEDD_BL")
@@ -439,7 +566,6 @@ def prepare_mixed_model_df(long_df, final_df, pc_cols):
     needed = [c for c in needed if c in mixed_df.columns]
     mixed_df = mixed_df.dropna(subset=needed).copy()
 
-    # clean categories
     mixed_df["Subtype"] = pd.to_numeric(mixed_df["Subtype"], errors="coerce")
     mixed_df = mixed_df.dropna(subset=["Subtype"]).copy()
     mixed_df["Subtype"] = mixed_df["Subtype"].astype(int).astype("category")
@@ -448,23 +574,16 @@ def prepare_mixed_model_df(long_df, final_df, pc_cols):
     mixed_df = mixed_df[mixed_df["Sex"].notna()].copy()
     mixed_df["Sex"] = mixed_df["Sex"].astype("category")
 
-    # need repeated observations per patient
     visit_counts = mixed_df.groupby("PATNO").size()
     good_ids = visit_counts[visit_counts >= 2].index
     mixed_df = mixed_df[mixed_df["PATNO"].isin(good_ids)].copy()
 
-    # sort for stability
     mixed_df = mixed_df.sort_values(["PATNO", "time_years"]).reset_index(drop=True)
 
     return mixed_df, use_ledd, use_pcs
 
 
 def fit_mixed_model_robust(mixed_df, use_ledd=True, use_pcs=True):
-    """
-    Try several increasingly simpler mixed-model specifications.
-    Returns:
-        fit, summary_text, interaction_p, model_tag
-    """
     if mixed_df.shape[0] == 0:
         return None, "Mixed model failed: no usable rows after cleaning.", np.nan, "failed_no_rows"
 
@@ -532,20 +651,11 @@ def fit_mixed_model_robust(mixed_df, use_ledd=True, use_pcs=True):
     return None, f"Mixed model failed: {last_error}", np.nan, "failed_all"
 
 
-def run_analysis_set(
-    label,
-    subtype_df,
-    step2_final_df,
-    step2_long_df,
-    status_df=None
-):
-    results = {}
+def prepare_analysis_frames(subtype_df, step2_final_df, step2_long_df, status_df=None):
+    subtype_local = subtype_df.copy()
 
-    # --------------------------------------------------------
-    # Merge subtype labels onto step2 datasets
-    # --------------------------------------------------------
-    final_df = step2_final_df.merge(subtype_df, on="PATNO", how="inner", suffixes=("", "_sub"))
-    long_df = step2_long_df.merge(subtype_df, on="PATNO", how="inner", suffixes=("", "_sub"))
+    final_df = step2_final_df.merge(subtype_local, on="PATNO", how="inner", suffixes=("", "_sub"))
+    long_df = step2_long_df.merge(subtype_local, on="PATNO", how="inner", suffixes=("", "_sub"))
 
     if "Subtype_sub" in final_df.columns:
         final_df["Subtype"] = final_df["Subtype_sub"]
@@ -555,19 +665,13 @@ def run_analysis_set(
         long_df["Subtype"] = long_df["Subtype_sub"]
         long_df = long_df.drop(columns=["Subtype_sub"])
 
-    # --------------------------------------------------------
-    # Optional PD-only restriction
-    # --------------------------------------------------------
     if RESTRICT_TO_PD_ONLY and status_df is not None:
         pd_ids = pd_only_patnos(status_df)
         if pd_ids is not None:
             final_df = final_df[final_df["PATNO"].isin(pd_ids)].copy()
             long_df = long_df[long_df["PATNO"].isin(pd_ids)].copy()
-            subtype_df = subtype_df[subtype_df["PATNO"].isin(pd_ids)].copy()
+            subtype_local = subtype_local[subtype_local["PATNO"].isin(pd_ids)].copy()
 
-    # --------------------------------------------------------
-    # Build longitudinal motor dataset
-    # --------------------------------------------------------
     long_df = build_exam_state(long_df)
     long_df = choose_best_updrs3_visit_row(long_df)
 
@@ -577,21 +681,498 @@ def run_analysis_set(
     long_df = add_longitudinal_time(long_df)
     long_df = require_followup(long_df, MIN_FOLLOWUP_YEARS)
 
-    # --------------------------------------------------------
-    # Baseline motor
-    # --------------------------------------------------------
-    baseline_motor_covars = "Age_BL + C(Sex) + Disease_Duration_Years + LEDD_BL"
-    pc_cols = [c for c in final_df.columns if c.startswith("Genetic_PRS_PC")]
+    return subtype_local, final_df, long_df
+
+
+def fit_pc_as_outcome_by_subtype(data, pc_name):
+    model, anova, p_sub, n_used = fit_ols_omnibus(data, pc_name, extra_terms="")
+    eta_sq = np.nan
+    if anova is not None and "C(Subtype)" in anova.index and "sum_sq" in anova.columns:
+        ss_sub = anova.loc["C(Subtype)", "sum_sq"]
+        ss_total = anova["sum_sq"].sum()
+        if ss_total > 0:
+            eta_sq = ss_sub / ss_total
+    return model, anova, p_sub, n_used, eta_sq
+
+
+def ancestry_pc_by_subtype_table(final_df, max_pcs=10):
+    rows = []
+    pc_cols = get_pc_cols(final_df)[:max_pcs]
+
+    for pc in pc_cols:
+        kw_p, anova_p, means, ns = fit_kw_anova(final_df, pc)
+        _, _, ols_p, n_used, eta_sq = fit_pc_as_outcome_by_subtype(final_df, pc)
+
+        row = {
+            "pc": pc,
+            "n_nonmissing": int(final_df[pc].notna().sum()),
+            "kw_p": kw_p,
+            "anova_p": anova_p,
+            "ols_subtype_p": ols_p,
+            "eta_sq": eta_sq,
+            "n_used": n_used,
+        }
+
+        subtype_values = sorted(final_df["Subtype"].dropna().unique().tolist())
+        for s in subtype_values:
+            row[f"mean_subtype_{s}"] = means.get(s, np.nan)
+            row[f"n_subtype_{s}"] = ns.get(s, 0)
+
+        rows.append(row)
+
+    return pd.DataFrame(rows)
+
+
+def subtype_prediction_from_pcs(final_df, max_pcs=10):
+    result = {
+        "status": "skipped",
+        "summary_text": "",
+        "metrics_df": pd.DataFrame(),
+        "confusion_df": pd.DataFrame(),
+        "predictions_df": pd.DataFrame(),
+    }
+
+    pc_cols = get_pc_cols(final_df)[:max_pcs]
+    if len(pc_cols) < MIN_PCS_FOR_ANCESTRY_SENSITIVITY:
+        result["summary_text"] = "Subtype prediction from PCs skipped: not enough ancestry PCs."
+        return result
+
+    cols = ["PATNO", "Subtype"] + pc_cols
+    d = final_df[cols].dropna().copy()
+
+    if d.shape[0] == 0 or d["Subtype"].nunique() < 2:
+        result["summary_text"] = "Subtype prediction from PCs skipped: insufficient usable rows or subtype variation."
+        return result
+
+    counts = d["Subtype"].value_counts().sort_index()
+    min_class_n = counts.min()
+    if min_class_n < 2:
+        result["summary_text"] = "Subtype prediction from PCs skipped: at least one subtype has fewer than 2 patients."
+        return result
+
+    n_splits = min(5, int(min_class_n))
+    if n_splits < 2:
+        result["summary_text"] = "Subtype prediction from PCs skipped: too few patients per subtype for stratified CV."
+        return result
+
+    X = d[pc_cols].values
+    y = d["Subtype"].astype(int).values
+
+    pipe = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(
+            max_iter=5000,
+            class_weight="balanced",
+            multi_class="multinomial",
+            random_state=RANDOM_STATE
+        )
+    )
+
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
+
+    try:
+        y_pred = cross_val_predict(pipe, X, y, cv=cv)
+    except Exception as e:
+        result["summary_text"] = f"Subtype prediction from PCs failed: {e}"
+        return result
+
+    majority_label = counts.idxmax()
+    y_base = np.repeat(majority_label, len(y))
+
+    metrics_row = {
+        "n_patients": int(len(y)),
+        "n_pcs_used": int(len(pc_cols)),
+        "pcs_used": ",".join(pc_cols),
+        "cv_folds": int(n_splits),
+        "cv_accuracy": accuracy_score(y, y_pred),
+        "cv_balanced_accuracy": balanced_accuracy_score(y, y_pred),
+        "cv_macro_f1": f1_score(y, y_pred, average="macro"),
+        "majority_baseline_accuracy": accuracy_score(y, y_base),
+        "majority_baseline_balanced_accuracy": balanced_accuracy_score(y, y_base),
+    }
+
+    labels = sorted(np.unique(y).tolist())
+    cm = confusion_matrix(y, y_pred, labels=labels)
+    confusion_df = pd.DataFrame(
+        cm,
+        index=[f"true_subtype_{x}" for x in labels],
+        columns=[f"pred_subtype_{x}" for x in labels],
+    )
+
+    predictions_df = d[["PATNO"]].copy()
+    predictions_df["true_subtype"] = y
+    predictions_df["pred_subtype"] = y_pred
+
+    lines = []
+    lines.append("PC-ONLY SUBTYPE PREDICTION")
+    lines.append("=" * 70)
+    lines.append(f"Patients used: {len(y)}")
+    lines.append(f"PCs used: {pc_cols}")
+    lines.append(f"CV folds: {n_splits}")
+    lines.append(f"CV accuracy: {metrics_row['cv_accuracy']:.4f}")
+    lines.append(f"CV balanced accuracy: {metrics_row['cv_balanced_accuracy']:.4f}")
+    lines.append(f"CV macro F1: {metrics_row['cv_macro_f1']:.4f}")
+    lines.append(f"Majority-class baseline accuracy: {metrics_row['majority_baseline_accuracy']:.4f}")
+    lines.append(f"Majority-class baseline balanced accuracy: {metrics_row['majority_baseline_balanced_accuracy']:.4f}")
+    lines.append("")
+    lines.append("Confusion matrix:")
+    lines.append(str(confusion_df))
+
+    result["status"] = "completed"
+    result["summary_text"] = "\n".join(lines)
+    result["metrics_df"] = pd.DataFrame([metrics_row])
+    result["confusion_df"] = confusion_df
+    result["predictions_df"] = predictions_df
+    return result
+
+
+def find_explicit_ancestry_column(df):
+    candidate_cols = [
+        "Genetic_Ancestry",
+        "GENETIC_ANCESTRY",
+        "Ancestry",
+        "ANCESTRY",
+        "Ancestry_Group",
+        "Genetic_Ancestry_Group",
+    ]
+    for c in candidate_cols:
+        if c in df.columns:
+            return c
+
+    for c in df.columns:
+        cu = c.upper()
+        if ("ANCESTR" in cu) and (ANCESTRY_PC_PREFIX.upper() not in cu):
+            return c
+
+    return None
+
+
+def infer_pc_defined_groups(final_df, max_pcs=5):
+    result = {
+        "status": "skipped",
+        "source": "pc_defined_groups",
+        "label_col": "PC_DEFINED_ANCESTRY_GROUP",
+        "labeled_df": pd.DataFrame(),
+        "group_counts_df": pd.DataFrame(),
+        "subtype_by_group_df": pd.DataFrame(),
+        "summary_text": "",
+        "best_k": np.nan,
+        "best_silhouette": np.nan,
+        "pcs_used": [],
+    }
+
+    pc_cols = get_pc_cols(final_df)[:max_pcs]
+    if len(pc_cols) < MIN_PCS_FOR_ANCESTRY_SENSITIVITY:
+        result["summary_text"] = "PC-defined ancestry groups skipped: not enough ancestry PCs."
+        return result
+
+    d = final_df[["PATNO", "Subtype"] + pc_cols].dropna().copy()
+    if d.shape[0] < 20:
+        result["summary_text"] = "PC-defined ancestry groups skipped: too few complete rows."
+        return result
+
+    X = StandardScaler().fit_transform(d[pc_cols].values)
+
+    best_model = None
+    best_k = None
+    best_sil = -np.inf
+
+    for k in PC_DEFINED_GROUP_K_OPTIONS:
+        if k < 2 or k >= d.shape[0]:
+            continue
+        try:
+            km = KMeans(n_clusters=k, n_init=50, random_state=RANDOM_STATE)
+            labels = km.fit_predict(X)
+            if len(np.unique(labels)) < 2:
+                continue
+            sil = silhouette_score(X, labels)
+            if sil > best_sil:
+                best_sil = sil
+                best_k = k
+                best_model = km
+        except Exception:
+            continue
+
+    if best_model is None:
+        result["summary_text"] = "PC-defined ancestry groups failed: no usable clustering solution."
+        return result
+
+    d[result["label_col"]] = best_model.predict(X)
+    d[result["label_col"]] = d[result["label_col"]].astype(int)
+
+    group_counts_df = (
+        d[result["label_col"]]
+        .value_counts()
+        .sort_index()
+        .rename_axis("group")
+        .reset_index(name="n_patients")
+    )
+
+    subtype_by_group_df = pd.crosstab(
+        d[result["label_col"]],
+        d["Subtype"],
+        rownames=["group"],
+        colnames=["Subtype"]
+    )
+
+    lines = []
+    lines.append("PC-DEFINED ANCESTRY GROUPS")
+    lines.append("=" * 70)
+    lines.append(f"Rows used: {d.shape[0]}")
+    lines.append(f"PCs used: {pc_cols}")
+    lines.append(f"Chosen k: {best_k}")
+    lines.append(f"Silhouette: {best_sil:.4f}")
+    lines.append("")
+    lines.append("Group sizes:")
+    lines.append(str(group_counts_df))
+    lines.append("")
+    lines.append("Subtype by group:")
+    lines.append(str(subtype_by_group_df))
+
+    result["status"] = "completed"
+    result["labeled_df"] = d[["PATNO", result["label_col"]]].copy()
+    result["group_counts_df"] = group_counts_df
+    result["subtype_by_group_df"] = subtype_by_group_df.reset_index()
+    result["summary_text"] = "\n".join(lines)
+    result["best_k"] = best_k
+    result["best_silhouette"] = best_sil
+    result["pcs_used"] = pc_cols
+    return result
+
+
+def define_main_ancestry_subgroup(final_df):
+    result = {
+        "status": "skipped",
+        "source": "",
+        "label_col": "",
+        "main_group_label": None,
+        "main_group_patnos": [],
+        "group_counts_df": pd.DataFrame(),
+        "subtype_by_group_df": pd.DataFrame(),
+        "labeled_df": pd.DataFrame(),
+        "summary_text": "",
+    }
+
+    explicit_col = find_explicit_ancestry_column(final_df)
+
+    if explicit_col is not None:
+        d = final_df[["PATNO", "Subtype", explicit_col]].copy()
+        d = d.dropna(subset=[explicit_col]).copy()
+
+        if d.shape[0] > 0 and d[explicit_col].nunique() >= 2:
+            d[explicit_col] = d[explicit_col].astype(str).str.strip()
+            d = d[d[explicit_col] != ""].copy()
+
+            if d.shape[0] > 0 and d[explicit_col].nunique() >= 2:
+                group_counts_df = (
+                    d[explicit_col]
+                    .value_counts()
+                    .rename_axis("group")
+                    .reset_index(name="n_patients")
+                )
+                main_group_label = group_counts_df.iloc[0]["group"]
+                main_group_patnos = d.loc[d[explicit_col] == main_group_label, "PATNO"].astype(int).tolist()
+
+                subtype_by_group_df = pd.crosstab(
+                    d[explicit_col],
+                    d["Subtype"],
+                    rownames=["group"],
+                    colnames=["Subtype"]
+                )
+
+                lines = []
+                lines.append("MAIN ANCESTRY SUBGROUP")
+                lines.append("=" * 70)
+                lines.append(f"Source: explicit ancestry column ({explicit_col})")
+                lines.append(f"Main group label: {main_group_label}")
+                lines.append(f"Main group size: {len(main_group_patnos)}")
+                lines.append("")
+                lines.append("Group sizes:")
+                lines.append(str(group_counts_df))
+                lines.append("")
+                lines.append("Subtype by group:")
+                lines.append(str(subtype_by_group_df))
+
+                result["status"] = "completed"
+                result["source"] = f"explicit_col:{explicit_col}"
+                result["label_col"] = explicit_col
+                result["main_group_label"] = main_group_label
+                result["main_group_patnos"] = main_group_patnos
+                result["group_counts_df"] = group_counts_df
+                result["subtype_by_group_df"] = subtype_by_group_df.reset_index()
+                result["labeled_df"] = d[["PATNO", explicit_col]].copy()
+                result["summary_text"] = "\n".join(lines)
+                return result
+
+    pc_group_result = infer_pc_defined_groups(final_df, max_pcs=PCS_FOR_PC_DEFINED_GROUPS)
+    if pc_group_result["status"] != "completed":
+        result["summary_text"] = pc_group_result["summary_text"]
+        return result
+
+    group_counts_df = pc_group_result["group_counts_df"].copy()
+    main_group_label = int(group_counts_df.iloc[0]["group"])
+    label_col = pc_group_result["label_col"]
+    labeled_df = pc_group_result["labeled_df"].copy()
+    main_group_patnos = labeled_df.loc[labeled_df[label_col] == main_group_label, "PATNO"].astype(int).tolist()
+
+    lines = []
+    lines.append("MAIN ANCESTRY SUBGROUP")
+    lines.append("=" * 70)
+    lines.append("Source: PC-defined ancestry-like groups from ancestry PCs")
+    lines.append(f"Main group label: {main_group_label}")
+    lines.append(f"Main group size: {len(main_group_patnos)}")
+    lines.append("")
+    lines.append(pc_group_result["summary_text"])
+
+    result["status"] = "completed"
+    result["source"] = "pc_defined_groups"
+    result["label_col"] = label_col
+    result["main_group_label"] = main_group_label
+    result["main_group_patnos"] = main_group_patnos
+    result["group_counts_df"] = group_counts_df
+    result["subtype_by_group_df"] = pc_group_result["subtype_by_group_df"]
+    result["labeled_df"] = labeled_df
+    result["summary_text"] = "\n".join(lines)
+    return result
+
+
+def approximate_subgroup_reclustering(feature_df, subgroup_patnos, original_subtype_df, n_clusters=4):
+    result = {
+        "status": "skipped",
+        "summary_text": "",
+        "metrics_df": pd.DataFrame(),
+        "contingency_df": pd.DataFrame(),
+        "assignments_df": pd.DataFrame(),
+    }
+
+    if feature_df is None:
+        result["summary_text"] = (
+            "Subgroup-only re-clustering skipped: optional feature matrix not found. "
+            "Set OPTIONAL_FEATURE_MATRIX_FILE to the same patient-by-feature matrix used in Step 3."
+        )
+        return result
+
+    d = feature_df[feature_df["PATNO"].isin(set(subgroup_patnos))].copy()
+    d = d.merge(original_subtype_df[["PATNO", "Subtype"]].drop_duplicates("PATNO"), on="PATNO", how="inner")
+
+    feature_cols = [c for c in d.columns if c not in ["PATNO", "Subtype"]]
+    if len(feature_cols) == 0:
+        result["summary_text"] = "Subgroup-only re-clustering skipped: no usable feature columns."
+        return result
+
+    d = d.dropna(subset=feature_cols + ["Subtype"]).copy()
+    if d.shape[0] < max(n_clusters * 5, 20):
+        result["summary_text"] = "Subgroup-only re-clustering skipped: too few subgroup patients with complete feature data."
+        return result
+
+    variances = d[feature_cols].var(axis=0)
+    keep_features = variances[variances > 0].index.tolist()
+    if len(keep_features) == 0:
+        result["summary_text"] = "Subgroup-only re-clustering skipped: all feature columns are constant."
+        return result
+
+    X = d[keep_features].values
+    X_scaled = StandardScaler().fit_transform(X)
+
+    n_components = min(10, X_scaled.shape[0] - 1, X_scaled.shape[1])
+    if n_components < 2:
+        result["summary_text"] = "Subgroup-only re-clustering skipped: not enough dimensions for PCA."
+        return result
+
+    X_pca = PCA(n_components=n_components, random_state=RANDOM_STATE).fit_transform(X_scaled)
+
+    try:
+        km = KMeans(n_clusters=n_clusters, n_init=50, random_state=RANDOM_STATE)
+        clusters = km.fit_predict(X_pca)
+    except Exception as e:
+        result["summary_text"] = f"Subgroup-only re-clustering failed: {e}"
+        return result
+
+    ari = adjusted_rand_score(d["Subtype"].astype(int).values, clusters)
+    sil = np.nan
+    if len(np.unique(clusters)) > 1:
+        try:
+            sil = silhouette_score(X_pca, clusters)
+        except Exception:
+            sil = np.nan
+
+    contingency = pd.crosstab(
+        d["Subtype"].astype(int),
+        clusters,
+        rownames=["original_subtype"],
+        colnames=["subgroup_recluster"]
+    )
+
+    best_match_acc = np.nan
+    if contingency.values.sum() > 0:
+        cost = contingency.values.max() - contingency.values
+        row_ind, col_ind = linear_sum_assignment(cost)
+        matched = contingency.values[row_ind, col_ind].sum()
+        best_match_acc = matched / contingency.values.sum()
+
+    metrics_df = pd.DataFrame([{
+        "n_patients": int(d.shape[0]),
+        "n_features_used": int(len(keep_features)),
+        "n_pca_components_used": int(n_components),
+        "n_clusters": int(n_clusters),
+        "adjusted_rand_index_vs_original_subtypes": ari,
+        "best_match_accuracy_vs_original_subtypes": best_match_acc,
+        "silhouette_in_subgroup_recluster": sil,
+        "note": "Approximate subgroup-only re-clustering. Best if OPTIONAL_FEATURE_MATRIX_FILE matches the Step 3 input matrix."
+    }])
+
+    assignments_df = d[["PATNO", "Subtype"]].copy()
+    assignments_df["subgroup_recluster"] = clusters
+
+    lines = []
+    lines.append("APPROXIMATE SUBGROUP-ONLY RE-CLUSTERING")
+    lines.append("=" * 70)
+    lines.append(f"Patients used: {d.shape[0]}")
+    lines.append(f"Features used: {len(keep_features)}")
+    lines.append(f"PCA components used: {n_components}")
+    lines.append(f"Clusters used: {n_clusters}")
+    lines.append(f"Adjusted Rand Index vs original subtype labels: {ari:.4f}")
+    lines.append(f"Best-match accuracy vs original subtype labels: {best_match_acc:.4f}" if pd.notna(best_match_acc) else "Best-match accuracy: NA")
+    lines.append(f"Silhouette: {sil:.4f}" if pd.notna(sil) else "Silhouette: NA")
+    lines.append("")
+    lines.append(str(contingency))
+
+    result["status"] = "completed"
+    result["summary_text"] = "\n".join(lines)
+    result["metrics_df"] = metrics_df
+    result["contingency_df"] = contingency.reset_index()
+    result["assignments_df"] = assignments_df
+    return result
+
+
+def run_analysis_set(
+    label,
+    subtype_df,
+    step2_final_df,
+    step2_long_df,
+    status_df=None
+):
+    results = {}
+
+    subtype_df, final_df, long_df = prepare_analysis_frames(
+        subtype_df=subtype_df,
+        step2_final_df=step2_final_df,
+        step2_long_df=step2_long_df,
+        status_df=status_df
+    )
+
+    pc_cols = get_pc_cols(final_df)
+
+    baseline_motor_covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+    if "LEDD_BL" in final_df.columns:
+        baseline_motor_covars += " + LEDD_BL"
     if len(pc_cols) >= 3:
-        baseline_motor_covars += " + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3"
+        baseline_motor_covars += " + " + " + ".join(pc_cols[:3])
 
     motor_baseline_outcomes = [c for c in ["UPDRS3_BL"] if c in final_df.columns]
     motor_baseline_results = baseline_test_table(final_df, motor_baseline_outcomes, baseline_motor_covars)
     results["motor_baseline"] = motor_baseline_results
 
-    # --------------------------------------------------------
-    # Baseline non-motor
-    # --------------------------------------------------------
     nonmotor_outcomes = [
         "MoCA_BL", "SCOPA_AUT_BL", "Epworth_BL", "RBD_BL",
         "GDS_BL", "UPSIT_BL",
@@ -600,21 +1181,20 @@ def run_analysis_set(
     ]
     nonmotor_covars = "Age_BL + C(Sex) + Disease_Duration_Years"
     if len(pc_cols) >= 3:
-        nonmotor_covars += " + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3"
+        nonmotor_covars += " + " + " + ".join(pc_cols[:3])
 
     nonmotor_results = baseline_test_table(final_df, nonmotor_outcomes, nonmotor_covars)
     results["nonmotor_baseline"] = nonmotor_results
 
-    # --------------------------------------------------------
-    # Year-2 delta motor
-    # --------------------------------------------------------
     delta_results = pd.DataFrame()
     if "Delta_UPDRS3" in final_df.columns:
         kw_p, anova_p, means, ns = fit_kw_anova(final_df, "Delta_UPDRS3")
 
-        delta_covars = "Age_BL + C(Sex) + Disease_Duration_Years + LEDD_BL"
+        delta_covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in final_df.columns:
+            delta_covars += " + LEDD_BL"
         if len(pc_cols) >= 3:
-            delta_covars += " + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3"
+            delta_covars += " + " + " + ".join(pc_cols[:3])
 
         _, _, adj_p, n_adj = fit_ols_omnibus(final_df, "Delta_UPDRS3", extra_terms=delta_covars)
 
@@ -636,14 +1216,13 @@ def run_analysis_set(
 
     results["year2_delta"] = delta_results
 
-    # --------------------------------------------------------
-    # Rapid progressor from Step 2 wide outcome
-    # --------------------------------------------------------
     rapid_results = {}
     if "Fast_Progressor_Y2" in final_df.columns:
-        rapid_covars = "Age_BL + C(Sex) + Disease_Duration_Years + LEDD_BL"
+        rapid_covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in final_df.columns:
+            rapid_covars += " + LEDD_BL"
         if len(pc_cols) >= 3:
-            rapid_covars += " + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3"
+            rapid_covars += " + " + " + ".join(pc_cols[:3])
 
         rapid_model, rapid_p, rapid_n, rapid_txt = fit_logit_omnibus(
             final_df,
@@ -663,12 +1242,11 @@ def run_analysis_set(
 
     results["rapid_progressor"] = rapid_results
 
-    # --------------------------------------------------------
-    # Annualized slope from longitudinal motor
-    # --------------------------------------------------------
-    slope_merge_cols = ["PATNO", "Subtype", "Age_BL", "Sex", "Disease_Duration_Years"] + pc_cols
+    slope_merge_cols = ["PATNO", "Subtype", "Age_BL", "Sex", "Disease_Duration_Years"] + pc_cols[:3]
     if "LEDD_BL" in final_df.columns:
         slope_merge_cols.append("LEDD_BL")
+
+    slope_merge_cols = [c for c in slope_merge_cols if c in final_df.columns]
 
     slopes_df = patient_slopes(long_df, outcome="NP3TOT")
     slopes_df = slopes_df.merge(
@@ -681,7 +1259,7 @@ def run_analysis_set(
     if "LEDD_BL" in slopes_df.columns:
         slope_covars += " + LEDD_BL"
     if len(pc_cols) >= 3:
-        slope_covars += " + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3"
+        slope_covars += " + " + " + ".join(pc_cols[:3])
 
     kw_p_slopes, anova_p_slopes, means_slopes, ns_slopes = fit_kw_anova(slopes_df, "annual_slope")
     _, _, adj_p_slopes, n_adj_slopes = fit_ols_omnibus(slopes_df, "annual_slope", extra_terms=slope_covars)
@@ -704,9 +1282,6 @@ def run_analysis_set(
     results["annual_slope"] = slope_results
     results["slopes_df"] = slopes_df
 
-    # --------------------------------------------------------
-    # Rapid progressor from annual slope
-    # --------------------------------------------------------
     rapid_slope = slopes_df.copy()
     rapid_slope["rapid_progressor_slope"] = (rapid_slope["annual_slope"] >= RAPID_PROGRESSOR_THRESHOLD).astype(float)
     rapid_slope.loc[rapid_slope["annual_slope"].isna(), "rapid_progressor_slope"] = np.nan
@@ -728,10 +1303,7 @@ def run_analysis_set(
         "summary_text": rapid_slope_txt
     }
 
-    # --------------------------------------------------------
-    # Mixed-effects longitudinal model
-    # --------------------------------------------------------
-    mixed_df, mixed_use_ledd, mixed_use_pcs = prepare_mixed_model_df(long_df, final_df, pc_cols)
+    mixed_df, mixed_use_ledd, mixed_use_pcs = prepare_mixed_model_df(long_df, final_df, pc_cols[:3])
 
     mixed_fit, mixed_summary_text, mixed_p_interaction, mixed_model_tag = fit_mixed_model_robust(
         mixed_df=mixed_df,
@@ -748,18 +1320,381 @@ def run_analysis_set(
         "n_patients": mixed_df["PATNO"].nunique() if mixed_df.shape[0] > 0 else 0
     }
 
-    # --------------------------------------------------------
-    # Summary info
-    # --------------------------------------------------------
     results["summary"] = {
         "analysis_label": label,
         "n_subtype_patients": subtype_df["PATNO"].nunique(),
         "n_final_patients": final_df["PATNO"].nunique(),
         "n_long_patients": long_df["PATNO"].nunique(),
-        "subtype_counts": final_df["Subtype"].value_counts().sort_index().to_dict()
+        "subtype_counts": final_df["Subtype"].value_counts().sort_index().to_dict(),
+        "pc_cols_found": pc_cols,
+        "n_pc_cols_found": len(pc_cols)
     }
 
     return results
+
+
+# ============================================================
+# 3. ANCESTRY-SENSITIVE VALIDATION HELPERS
+# ============================================================
+
+def fit_key_models_with_or_without_pcs(
+    final_df,
+    long_df,
+    include_pcs=True,
+    label="with_pcs"
+):
+    out = {
+        "label": label,
+        "include_pcs": include_pcs,
+        "pcs_used": [],
+        "results": []
+    }
+
+    pc_cols = get_pc_cols(final_df)
+    use_pcs = include_pcs and len(pc_cols) >= MIN_PCS_FOR_ANCESTRY_SENSITIVITY
+
+    if use_pcs:
+        pcs_for_formula = pc_cols[:3]
+        out["pcs_used"] = pcs_for_formula
+    else:
+        pcs_for_formula = []
+
+    if "UPDRS3_BL" in final_df.columns:
+        covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in final_df.columns:
+            covars += " + LEDD_BL"
+        if len(pcs_for_formula) >= 3:
+            covars += " + " + " + ".join(pcs_for_formula)
+
+        _, _, p_sub, n_used = fit_ols_omnibus(final_df, "UPDRS3_BL", covars)
+        means = final_df.groupby("Subtype")["UPDRS3_BL"].mean().to_dict()
+
+        out["results"].append({
+            "analysis": "baseline_updrs3",
+            "model_type": "OLS",
+            "include_pcs": use_pcs,
+            "pcs_used": ",".join(pcs_for_formula),
+            "outcome": "UPDRS3_BL",
+            "subtype_omnibus_p": p_sub,
+            "n_used": n_used,
+            "means_by_subtype": str(means)
+        })
+
+    if "Delta_UPDRS3" in final_df.columns:
+        covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in final_df.columns:
+            covars += " + LEDD_BL"
+        if len(pcs_for_formula) >= 3:
+            covars += " + " + " + ".join(pcs_for_formula)
+
+        _, _, p_sub, n_used = fit_ols_omnibus(final_df, "Delta_UPDRS3", covars)
+        means = final_df.groupby("Subtype")["Delta_UPDRS3"].mean().to_dict()
+
+        out["results"].append({
+            "analysis": "year2_delta_updrs3",
+            "model_type": "OLS",
+            "include_pcs": use_pcs,
+            "pcs_used": ",".join(pcs_for_formula),
+            "outcome": "Delta_UPDRS3",
+            "subtype_omnibus_p": p_sub,
+            "n_used": n_used,
+            "means_by_subtype": str(means)
+        })
+
+    if "Fast_Progressor_Y2" in final_df.columns:
+        covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in final_df.columns:
+            covars += " + LEDD_BL"
+        if len(pcs_for_formula) >= 3:
+            covars += " + " + " + ".join(pcs_for_formula)
+
+        _, p_sub, n_used, _ = fit_logit_omnibus(final_df, "Fast_Progressor_Y2", covars)
+        rates = final_df.groupby("Subtype")["Fast_Progressor_Y2"].mean().to_dict()
+
+        out["results"].append({
+            "analysis": "rapid_progressor_y2",
+            "model_type": "Logit",
+            "include_pcs": use_pcs,
+            "pcs_used": ",".join(pcs_for_formula),
+            "outcome": "Fast_Progressor_Y2",
+            "subtype_omnibus_p": p_sub,
+            "n_used": n_used,
+            "means_by_subtype": str(rates)
+        })
+
+    slopes_df = patient_slopes(long_df, outcome="NP3TOT")
+
+    merge_cols = ["PATNO", "Subtype", "Age_BL", "Sex", "Disease_Duration_Years"]
+    if "LEDD_BL" in final_df.columns:
+        merge_cols.append("LEDD_BL")
+    if len(pcs_for_formula) >= 3:
+        merge_cols += pcs_for_formula
+
+    merge_cols = [c for c in merge_cols if c in final_df.columns]
+
+    if slopes_df.shape[0] > 0:
+        slopes_df = slopes_df.merge(
+            final_df[merge_cols].drop_duplicates("PATNO"),
+            on="PATNO",
+            how="left"
+        )
+
+        covars = "Age_BL + C(Sex) + Disease_Duration_Years"
+        if "LEDD_BL" in slopes_df.columns:
+            covars += " + LEDD_BL"
+        if len(pcs_for_formula) >= 3:
+            covars += " + " + " + ".join(pcs_for_formula)
+
+        _, _, p_sub, n_used = fit_ols_omnibus(slopes_df, "annual_slope", covars)
+        means = slopes_df.groupby("Subtype")["annual_slope"].mean().to_dict()
+
+        out["results"].append({
+            "analysis": "annual_slope",
+            "model_type": "OLS",
+            "include_pcs": use_pcs,
+            "pcs_used": ",".join(pcs_for_formula),
+            "outcome": "annual_slope",
+            "subtype_omnibus_p": p_sub,
+            "n_used": n_used,
+            "means_by_subtype": str(means)
+        })
+
+        slopes_df["rapid_progressor_slope"] = (slopes_df["annual_slope"] >= RAPID_PROGRESSOR_THRESHOLD).astype(float)
+        slopes_df.loc[slopes_df["annual_slope"].isna(), "rapid_progressor_slope"] = np.nan
+
+        _, p_sub, n_used, _ = fit_logit_omnibus(slopes_df, "rapid_progressor_slope", covars)
+        rates = slopes_df.groupby("Subtype")["rapid_progressor_slope"].mean().to_dict()
+
+        out["results"].append({
+            "analysis": "rapid_progressor_slope",
+            "model_type": "Logit",
+            "include_pcs": use_pcs,
+            "pcs_used": ",".join(pcs_for_formula),
+            "outcome": "rapid_progressor_slope",
+            "subtype_omnibus_p": p_sub,
+            "n_used": n_used,
+            "means_by_subtype": str(rates)
+        })
+
+    mixed_pc_cols = pcs_for_formula if len(pcs_for_formula) >= 3 else []
+    mixed_df, mixed_use_ledd, mixed_use_pcs = prepare_mixed_model_df(long_df, final_df, mixed_pc_cols)
+
+    mixed_fit, mixed_summary_text, mixed_p_interaction, mixed_model_tag = fit_mixed_model_robust(
+        mixed_df=mixed_df,
+        use_ledd=mixed_use_ledd,
+        use_pcs=(len(mixed_pc_cols) >= 3)
+    )
+
+    out["results"].append({
+        "analysis": "mixed_model_time_by_subtype",
+        "model_type": "MixedLM",
+        "include_pcs": use_pcs,
+        "pcs_used": ",".join(mixed_pc_cols),
+        "outcome": "NP3TOT_over_time",
+        "subtype_omnibus_p": mixed_p_interaction,
+        "n_used": mixed_df["PATNO"].nunique() if mixed_df.shape[0] > 0 else 0,
+        "means_by_subtype": f"model_tag={mixed_model_tag}; rows={mixed_df.shape[0]}; patients={mixed_df['PATNO'].nunique() if mixed_df.shape[0] > 0 else 0}"
+    })
+
+    return out
+
+
+def run_ancestry_sensitivity_analysis(
+    label,
+    subtype_df,
+    step2_final_df,
+    step2_long_df,
+    status_df=None
+):
+    result = {
+        "analysis_label": label,
+        "pc_status": "",
+        "pc_cols_found": [],
+        "comparison_df": pd.DataFrame(),
+        "summary_text": ""
+    }
+
+    subtype_df, final_df, long_df = prepare_analysis_frames(
+        subtype_df=subtype_df,
+        step2_final_df=step2_final_df,
+        step2_long_df=step2_long_df,
+        status_df=status_df
+    )
+
+    pc_cols = get_pc_cols(final_df)
+    result["pc_cols_found"] = pc_cols
+
+    if len(pc_cols) < MIN_PCS_FOR_ANCESTRY_SENSITIVITY:
+        msg = (
+            f"Ancestry-sensitive validation skipped for {label}: "
+            f"found only {len(pc_cols)} ancestry PC columns. "
+            f"Need at least {MIN_PCS_FOR_ANCESTRY_SENSITIVITY} "
+            f"columns named like {ANCESTRY_PC_PREFIX}1, {ANCESTRY_PC_PREFIX}2, {ANCESTRY_PC_PREFIX}3."
+        )
+        result["pc_status"] = "skipped_no_pcs"
+        result["summary_text"] = msg
+        return result
+
+    no_pc = fit_key_models_with_or_without_pcs(
+        final_df=final_df,
+        long_df=long_df,
+        include_pcs=False,
+        label="without_pcs"
+    )
+
+    yes_pc = fit_key_models_with_or_without_pcs(
+        final_df=final_df,
+        long_df=long_df,
+        include_pcs=True,
+        label="with_pcs"
+    )
+
+    df_no = pd.DataFrame(no_pc["results"])
+    df_yes = pd.DataFrame(yes_pc["results"])
+
+    comp = df_no.merge(
+        df_yes,
+        on="analysis",
+        how="outer",
+        suffixes=("_no_pcs", "_with_pcs")
+    )
+
+    result["comparison_df"] = comp
+    result["pc_status"] = "completed"
+
+    lines = []
+    lines.append(f"ANCESTRY-SENSITIVE VALIDATION: {label}")
+    lines.append("=" * 80)
+    lines.append("")
+    lines.append(f"PC columns found: {pc_cols}")
+    lines.append("")
+
+    if comp.shape[0] > 0:
+        for _, row in comp.iterrows():
+            lines.append(f"Analysis: {row['analysis']}")
+            lines.append(f"  No PCs   -> p = {row.get('subtype_omnibus_p_no_pcs', np.nan)}, n = {row.get('n_used_no_pcs', np.nan)}")
+            lines.append(f"  With PCs -> p = {row.get('subtype_omnibus_p_with_pcs', np.nan)}, n = {row.get('n_used_with_pcs', np.nan)}")
+            lines.append(f"  Means/rates no PCs: {row.get('means_by_subtype_no_pcs', '')}")
+            lines.append(f"  Means/rates with PCs: {row.get('means_by_subtype_with_pcs', '')}")
+            lines.append("")
+
+    result["summary_text"] = "\n".join(lines)
+    return result
+
+
+def run_extended_ancestry_diagnostics(
+    label,
+    subtype_df,
+    step2_final_df,
+    step2_long_df,
+    status_df=None,
+    feature_df=None
+):
+    result = {
+        "analysis_label": label,
+        "pc_by_subtype_df": pd.DataFrame(),
+        "subtype_from_pcs": {},
+        "main_group_info": {},
+        "restricted_results": None,
+        "restricted_ancestry_sensitivity": None,
+        "restricted_reclustering": {},
+        "summary_text": "",
+    }
+
+    subtype_local, final_df, long_df = prepare_analysis_frames(
+        subtype_df=subtype_df,
+        step2_final_df=step2_final_df,
+        step2_long_df=step2_long_df,
+        status_df=status_df
+    )
+
+    pc_table = ancestry_pc_by_subtype_table(final_df, max_pcs=MAX_PCS_FOR_ANCESTRY_DIAGNOSTICS)
+    result["pc_by_subtype_df"] = pc_table
+
+    pc_model = subtype_prediction_from_pcs(final_df, max_pcs=PCS_FOR_PC_ONLY_SUBTYPE_MODEL)
+    result["subtype_from_pcs"] = pc_model
+
+    main_group_info = define_main_ancestry_subgroup(final_df)
+    result["main_group_info"] = main_group_info
+
+    restricted_results = None
+    restricted_anc = None
+    restricted_recluster = {
+        "status": "skipped",
+        "summary_text": "Restricted subgroup analysis not run."
+    }
+
+    main_patnos = main_group_info.get("main_group_patnos", [])
+    if len(main_patnos) >= MIN_MAIN_GROUP_SIZE:
+        restricted_subtype_df = subtype_local[subtype_local["PATNO"].isin(set(main_patnos))].copy()
+
+        restricted_results = run_analysis_set(
+            label=f"{label}_main_ancestry_group",
+            subtype_df=restricted_subtype_df,
+            step2_final_df=step2_final_df,
+            step2_long_df=step2_long_df,
+            status_df=status_df
+        )
+
+        restricted_anc = run_ancestry_sensitivity_analysis(
+            label=f"{label}_main_ancestry_group",
+            subtype_df=restricted_subtype_df,
+            step2_final_df=step2_final_df,
+            step2_long_df=step2_long_df,
+            status_df=status_df
+        )
+
+        restricted_recluster = approximate_subgroup_reclustering(
+            feature_df=feature_df,
+            subgroup_patnos=main_patnos,
+            original_subtype_df=restricted_subtype_df,
+            n_clusters=max(EXPECTED_N_SUBTYPES, int(restricted_subtype_df["Subtype"].nunique()))
+        )
+    else:
+        restricted_recluster["summary_text"] = (
+            f"Restricted subgroup analyses skipped: main ancestry subgroup size was {len(main_patnos)}, "
+            f"below MIN_MAIN_GROUP_SIZE={MIN_MAIN_GROUP_SIZE}."
+        )
+
+    result["restricted_results"] = restricted_results
+    result["restricted_ancestry_sensitivity"] = restricted_anc
+    result["restricted_reclustering"] = restricted_recluster
+
+    lines = []
+    lines.append(f"EXTENDED ANCESTRY DIAGNOSTICS: {label}")
+    lines.append("=" * 80)
+    lines.append("")
+
+    if isinstance(pc_table, pd.DataFrame) and pc_table.shape[0] > 0:
+        lines.append("PC BY SUBTYPE TESTS")
+        lines.append(str(pc_table))
+        lines.append("")
+
+    lines.append("PC-ONLY SUBTYPE PREDICTION")
+    lines.append(result["subtype_from_pcs"].get("summary_text", "No PC-only subtype prediction summary available."))
+    lines.append("")
+
+    lines.append("MAIN ANCESTRY SUBGROUP")
+    lines.append(main_group_info.get("summary_text", "No main ancestry subgroup summary available."))
+    lines.append("")
+
+    lines.append("RESTRICTED SUBGROUP RE-CLUSTERING")
+    lines.append(restricted_recluster.get("summary_text", "No restricted re-clustering summary available."))
+    lines.append("")
+
+    result["summary_text"] = "\n".join(lines)
+    return result
+
+
+def write_ancestry_results(result, out_prefix):
+    with open(os.path.join(OUT_DIR, f"{out_prefix}_ancestry_sensitivity_summary.txt"), "w", encoding="utf-8") as f:
+        f.write(result["summary_text"])
+
+    if isinstance(result["comparison_df"], pd.DataFrame) and result["comparison_df"].shape[0] > 0:
+        result["comparison_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_ancestry_sensitivity_comparison.csv"),
+            index=False
+        )
 
 
 def write_results_set(results, out_prefix):
@@ -796,6 +1731,9 @@ def write_results_set(results, out_prefix):
     lines.append(f"Patients in longitudinal motor dataset: {results['summary']['n_long_patients']}")
     lines.append("Subtype counts:")
     lines.append(str(results["summary"]["subtype_counts"]))
+    lines.append("")
+    lines.append(f"PC columns found: {results['summary'].get('pc_cols_found', [])}")
+    lines.append(f"Number of PC columns found: {results['summary'].get('n_pc_cols_found', 0)}")
     lines.append("")
 
     lines.append("MOTOR BASELINE RESULTS")
@@ -837,8 +1775,79 @@ def write_results_set(results, out_prefix):
         f.write("\n".join(lines))
 
 
+def write_extended_ancestry_diagnostics(result, out_prefix):
+    with open(os.path.join(OUT_DIR, f"{out_prefix}_extended_ancestry_summary.txt"), "w", encoding="utf-8") as f:
+        f.write(result["summary_text"])
+
+    if isinstance(result["pc_by_subtype_df"], pd.DataFrame) and result["pc_by_subtype_df"].shape[0] > 0:
+        result["pc_by_subtype_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_pc_by_subtype_tests.csv"),
+            index=False
+        )
+
+    subtype_from_pcs = result.get("subtype_from_pcs", {})
+    if isinstance(subtype_from_pcs.get("metrics_df"), pd.DataFrame) and subtype_from_pcs["metrics_df"].shape[0] > 0:
+        subtype_from_pcs["metrics_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_subtype_prediction_from_pcs_metrics.csv"),
+            index=False
+        )
+    if isinstance(subtype_from_pcs.get("confusion_df"), pd.DataFrame) and subtype_from_pcs["confusion_df"].shape[0] > 0:
+        subtype_from_pcs["confusion_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_subtype_prediction_from_pcs_confusion.csv")
+        )
+    if isinstance(subtype_from_pcs.get("predictions_df"), pd.DataFrame) and subtype_from_pcs["predictions_df"].shape[0] > 0:
+        subtype_from_pcs["predictions_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_subtype_prediction_from_pcs_predictions.csv"),
+            index=False
+        )
+
+    main_group_info = result.get("main_group_info", {})
+    if isinstance(main_group_info.get("group_counts_df"), pd.DataFrame) and main_group_info["group_counts_df"].shape[0] > 0:
+        main_group_info["group_counts_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_main_ancestry_group_counts.csv"),
+            index=False
+        )
+    if isinstance(main_group_info.get("subtype_by_group_df"), pd.DataFrame) and main_group_info["subtype_by_group_df"].shape[0] > 0:
+        main_group_info["subtype_by_group_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_subtype_by_ancestry_group.csv"),
+            index=False
+        )
+    if isinstance(main_group_info.get("labeled_df"), pd.DataFrame) and main_group_info["labeled_df"].shape[0] > 0:
+        main_group_info["labeled_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_ancestry_group_labels_by_patient.csv"),
+            index=False
+        )
+
+    restricted_results = result.get("restricted_results")
+    if restricted_results is not None:
+        write_results_set(restricted_results, f"{out_prefix}_main_ancestry")
+
+    restricted_anc = result.get("restricted_ancestry_sensitivity")
+    if restricted_anc is not None:
+        write_ancestry_results(restricted_anc, f"{out_prefix}_main_ancestry")
+
+    restricted_recluster = result.get("restricted_reclustering", {})
+    if isinstance(restricted_recluster.get("metrics_df"), pd.DataFrame) and restricted_recluster["metrics_df"].shape[0] > 0:
+        restricted_recluster["metrics_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_main_ancestry_recluster_metrics.csv"),
+            index=False
+        )
+    if isinstance(restricted_recluster.get("contingency_df"), pd.DataFrame) and restricted_recluster["contingency_df"].shape[0] > 0:
+        restricted_recluster["contingency_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_main_ancestry_recluster_contingency.csv"),
+            index=False
+        )
+    if isinstance(restricted_recluster.get("assignments_df"), pd.DataFrame) and restricted_recluster["assignments_df"].shape[0] > 0:
+        restricted_recluster["assignments_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_main_ancestry_recluster_assignments.csv"),
+            index=False
+        )
+    with open(os.path.join(OUT_DIR, f"{out_prefix}_main_ancestry_recluster_summary.txt"), "w", encoding="utf-8") as f:
+        f.write(restricted_recluster.get("summary_text", ""))
+
+
 # ============================================================
-# 3. LOAD INPUTS
+# 4. LOAD INPUTS
 # ============================================================
 
 sub_all = load_subtype_file(SUBTYPE_FILE_ALL)
@@ -851,8 +1860,13 @@ status_df = None
 if os.path.exists(STATUS_FILE):
     status_df = load_status(STATUS_FILE)
 
+ancestry_df = load_optional_ancestry_file(OPTIONAL_ANCESTRY_FILE)
+step2_final = attach_ancestry_pcs_if_available(step2_final, ancestry_df=ancestry_df)
+
+feature_df = load_optional_feature_matrix(OPTIONAL_FEATURE_MATRIX_FILE)
+
 # ============================================================
-# 4. RUN ANALYSES
+# 5. RUN STANDARD STEP 4 ANALYSES
 # ============================================================
 
 results_all = run_analysis_set(
@@ -872,11 +1886,59 @@ results_high = run_analysis_set(
 )
 
 # ============================================================
-# 5. WRITE OUTPUTS
+# 6. RUN ANCESTRY-SENSITIVE VALIDATION
+# ============================================================
+
+ancestry_all = run_ancestry_sensitivity_analysis(
+    label="all_patients",
+    subtype_df=sub_all,
+    step2_final_df=step2_final,
+    step2_long_df=step2_long,
+    status_df=status_df
+)
+
+ancestry_high = run_ancestry_sensitivity_analysis(
+    label="high_confidence_only",
+    subtype_df=sub_high,
+    step2_final_df=step2_final,
+    step2_long_df=step2_long,
+    status_df=status_df
+)
+
+# ============================================================
+# 7. RUN EXTENDED ANCESTRY DIAGNOSTICS
+# ============================================================
+
+extended_ancestry_all = run_extended_ancestry_diagnostics(
+    label="all_patients",
+    subtype_df=sub_all,
+    step2_final_df=step2_final,
+    step2_long_df=step2_long,
+    status_df=status_df,
+    feature_df=feature_df
+)
+
+extended_ancestry_high = run_extended_ancestry_diagnostics(
+    label="high_confidence_only",
+    subtype_df=sub_high,
+    step2_final_df=step2_final,
+    step2_long_df=step2_long,
+    status_df=status_df,
+    feature_df=feature_df
+)
+
+# ============================================================
+# 8. WRITE OUTPUTS
 # ============================================================
 
 write_results_set(results_all, "step4_all")
 write_results_set(results_high, "step4_highconf")
+
+write_ancestry_results(ancestry_all, "step4_all")
+write_ancestry_results(ancestry_high, "step4_highconf")
+
+write_extended_ancestry_diagnostics(extended_ancestry_all, "step4_all")
+write_extended_ancestry_diagnostics(extended_ancestry_high, "step4_highconf")
 
 comparison_rows = []
 
@@ -886,6 +1948,7 @@ for tag, res in [("all_patients", results_all), ("high_confidence_only", results
         "n_subtype_patients": res["summary"]["n_subtype_patients"],
         "n_baseline_final": res["summary"]["n_final_patients"],
         "n_longitudinal": res["summary"]["n_long_patients"],
+        "n_pc_cols_found": res["summary"].get("n_pc_cols_found", 0),
         "mixed_model_interaction_p": res["mixed_model"]["interaction_p"],
         "mixed_model_version": res["mixed_model"].get("model_tag", "NA"),
         "rapid_progressor_y2_p": res["rapid_progressor"].get("omnibus_p", np.nan),
@@ -907,6 +1970,47 @@ for tag, res in [("all_patients", results_all), ("high_confidence_only", results
 
 comparison_df = pd.DataFrame(comparison_rows)
 comparison_df.to_csv(os.path.join(OUT_DIR, "step4_all_vs_highconf_comparison.csv"), index=False)
+
+ancestry_summary_rows = []
+for tag, anc in [("all_patients", ancestry_all), ("high_confidence_only", ancestry_high)]:
+    ancestry_summary_rows.append({
+        "analysis_set": tag,
+        "pc_status": anc["pc_status"],
+        "pc_cols_found": str(anc["pc_cols_found"])
+    })
+
+ancestry_summary_df = pd.DataFrame(ancestry_summary_rows)
+ancestry_summary_df.to_csv(os.path.join(OUT_DIR, "step4_ancestry_sensitivity_overview.csv"), index=False)
+
+extended_rows = []
+for tag, ext in [("all_patients", extended_ancestry_all), ("high_confidence_only", extended_ancestry_high)]:
+    pc_metrics = ext.get("subtype_from_pcs", {}).get("metrics_df", pd.DataFrame())
+    main_group_info = ext.get("main_group_info", {})
+    recluster_metrics = ext.get("restricted_reclustering", {}).get("metrics_df", pd.DataFrame())
+
+    row = {
+        "analysis_set": tag,
+        "pc_only_prediction_status": ext.get("subtype_from_pcs", {}).get("status", "unknown"),
+        "main_group_source": main_group_info.get("source", ""),
+        "main_group_label": main_group_info.get("main_group_label", ""),
+        "main_group_n": len(main_group_info.get("main_group_patnos", [])),
+        "restricted_recluster_status": ext.get("restricted_reclustering", {}).get("status", "unknown"),
+    }
+
+    if isinstance(pc_metrics, pd.DataFrame) and pc_metrics.shape[0] > 0:
+        row["pc_only_cv_accuracy"] = pc_metrics["cv_accuracy"].iloc[0]
+        row["pc_only_cv_balanced_accuracy"] = pc_metrics["cv_balanced_accuracy"].iloc[0]
+        row["pc_only_cv_macro_f1"] = pc_metrics["cv_macro_f1"].iloc[0]
+
+    if isinstance(recluster_metrics, pd.DataFrame) and recluster_metrics.shape[0] > 0:
+        row["main_group_recluster_ari"] = recluster_metrics["adjusted_rand_index_vs_original_subtypes"].iloc[0]
+        row["main_group_recluster_best_match_accuracy"] = recluster_metrics["best_match_accuracy_vs_original_subtypes"].iloc[0]
+        row["main_group_recluster_silhouette"] = recluster_metrics["silhouette_in_subgroup_recluster"].iloc[0]
+
+    extended_rows.append(row)
+
+extended_overview_df = pd.DataFrame(extended_rows)
+extended_overview_df.to_csv(os.path.join(OUT_DIR, "step4_extended_ancestry_overview.csv"), index=False)
 
 print("Done.")
 print("Outputs saved to:", OUT_DIR)

@@ -1,0 +1,36 @@
+Mixed model succeeded using: random_slope_full
+Formula: NP3TOT ~ time_years * C(Subtype) + Age_BL + C(Sex) + Disease_Duration_Years + LEDD_BL + Genetic_PRS_PC1 + Genetic_PRS_PC2 + Genetic_PRS_PC3
+Random effects formula: ~time_years
+Rows used: 5685
+Patients used: 360
+
+                Mixed Linear Model Regression Results
+=====================================================================
+Model:                MixedLM     Dependent Variable:     NP3TOT     
+No. Observations:     5685        Method:                 REML       
+No. Groups:           360         Scale:                  52.4293    
+Min. group size:      4           Log-Likelihood:         -20194.9008
+Max. group size:      23          Converged:              Yes        
+Mean group size:      15.8                                           
+---------------------------------------------------------------------
+                           Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+---------------------------------------------------------------------
+Intercept                   5.663    3.052  1.856 0.064 -0.319 11.645
+C(Subtype)[T.1]            -0.891    1.307 -0.682 0.495 -3.453  1.671
+C(Subtype)[T.2]            -0.955    1.306 -0.731 0.465 -3.516  1.606
+C(Subtype)[T.3]            -0.966    1.286 -0.752 0.452 -3.486  1.553
+C(Sex)[T.Male]              1.839    0.952  1.931 0.053 -0.028  3.706
+time_years                  2.065    0.204 10.138 0.000  1.666  2.465
+time_years:C(Subtype)[T.1] -0.100    0.285 -0.350 0.726 -0.657  0.458
+time_years:C(Subtype)[T.2] -0.204    0.284 -0.719 0.472 -0.761  0.353
+time_years:C(Subtype)[T.3] -0.374    0.279 -1.339 0.180 -0.921  0.173
+Age_BL                      0.207    0.046  4.494 0.000  0.117  0.297
+Disease_Duration_Years      2.496    0.798  3.127 0.002  0.932  4.060
+LEDD_BL                     0.003    0.003  1.171 0.242 -0.002  0.009
+Genetic_PRS_PC1             0.726    0.455  1.597 0.110 -0.165  1.617
+Genetic_PRS_PC2            -0.160    0.358 -0.445 0.656 -0.862  0.543
+Genetic_PRS_PC3             1.372    0.698  1.964 0.050  0.003  2.740
+Group Var                  64.155    0.786                           
+Group x time_years Cov     -1.902    0.126                           
+time_years Var              2.773    0.042                           
+=====================================================================

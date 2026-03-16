@@ -1,0 +1,121 @@
+Subtype,Direction,Feature,Coefficient
+0,Positive,Interleukin-1 signaling,0.4745090561225844
+0,Positive,Cargo recognition for clathrin-mediated endocytosis,0.38281863500653646
+0,Positive,Neurodegenerative Diseases,0.3740132212486673
+0,Positive,Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),0.36286629274100246
+0,Positive,Post-translational protein modification,0.35929014153194416
+0,Positive,PINK1-PRKN Mediated Mitophagy,0.31406525263089746
+0,Positive,Signaling by Interleukins,0.2540024347539259
+0,Positive,Autophagy,0.25198303450684223
+0,Positive,p75 NTR receptor-mediated signalling,0.24974399521756188
+0,Positive,G alpha (q) signalling events,0.24945757727919277
+0,Positive,trans-Golgi Network Vesicle Budding,0.23864148529055812
+0,Positive,RHO GTPase cycle,0.22402932616809845
+0,Positive,Neddylation,0.21990388184906434
+0,Positive,KEAP1-NFE2L2 pathway,0.21168292222177007
+0,Positive,Selective autophagy,0.21153366935944437
+0,Positive,Signaling by ALK in cancer,0.20541047483158537
+0,Positive,Response to elevated platelet cytosolic Ca2+,0.19912182081690163
+0,Positive,"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",0.19286799184895417
+0,Positive,Diseases of signal transduction by growth factor receptors and second messengers,0.17996717742866444
+0,Positive,Metabolism of water-soluble vitamins and cofactors,0.1742495470250101
+0,Negative,SARS-CoV Infections,-0.27171789357746134
+0,Negative,SARS-CoV-2 Infection,-0.18115529794060656
+0,Negative,Late Phase of HIV Life Cycle,-0.18008349153779216
+0,Negative,Viral Infection Pathways,-0.17341806488560588
+0,Negative,Metabolism of steroids,-0.15945709814107908
+0,Negative,Signaling by PTK6,-0.15716809327746287
+0,Negative,RAB geranylgeranylation,-0.13258715108861976
+0,Negative,Phase I - Functionalization of compounds,-0.13216403840580127
+0,Negative,Dopamine receptors,-0.09835158226979207
+0,Negative,Translation,-0.0916768107657758
+0,Negative,Norepinephrine Neurotransmitter Release Cycle,-0.09121086456878637
+0,Negative,"Tetrahydrobiopterin (BH4) synthesis, recycling, salvage and regulation",-0.08482694144591477
+0,Negative,Visual phototransduction,-0.08384185119555536
+0,Negative,Dengue Virus Infection,-0.07337953443713577
+0,Negative,Transmission across Chemical Synapses,-0.06467375963504488
+0,Negative,Formation of WDR5-containing histone-modifying complexes,-0.06041378582267977
+0,Negative,Neutrophil degranulation,-0.05295849357317801
+0,Negative,Ion transport by P-type ATPases,-0.033756154660061585
+0,Negative,Signaling by CSF1 (M-CSF) in myeloid cells,-0.03008542395095653
+0,Negative,Metabolism of vitamins and cofactors,-0.028979401367382807
+1,Positive,RHOA GTPase cycle,0.23165109155363392
+1,Positive,Norepinephrine Neurotransmitter Release Cycle,0.21848326858373923
+1,Positive,"Tetrahydrobiopterin (BH4) synthesis, recycling, salvage and regulation",0.20619732908690844
+1,Positive,Neurodegenerative Diseases,0.19619881773818584
+1,Positive,Transmission across Chemical Synapses,0.1714671983109054
+1,Positive,Response to elevated platelet cytosolic Ca2+,0.13425578223431026
+1,Positive,Amyloid fiber formation,0.12095319709013123
+1,Positive,Extracellular matrix organization,0.11485274582963138
+1,Positive,Dengue Virus Infection,0.11368006344810676
+1,Positive,Phase I - Functionalization of compounds,0.11185029887557091
+1,Positive,Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),0.10812924529376704
+1,Positive,Infectious disease,0.09450940321766688
+1,Positive,TGFBR3 PTM regulation,0.0790274290746881
+1,Positive,Viral Infection Pathways,0.0753394548323902
+1,Positive,EPH-Ephrin signaling,0.06629952794752147
+1,Positive,FOXO-mediated transcription of cell death genes,0.06471967599954583
+1,Positive,Scavenging by Class A Receptors,0.05657395003395445
+1,Positive,SARS-CoV Infections,0.054952239276779766
+1,Positive,RAB geranylgeranylation,0.051911241743301695
+1,Positive,Sphingolipid metabolism,0.031412531176756596
+1,Negative,Cargo recognition for clathrin-mediated endocytosis,-0.5820177622145238
+1,Negative,KEAP1-NFE2L2 pathway,-0.5485074960730397
+1,Negative,PINK1-PRKN Mediated Mitophagy,-0.5078657175947103
+1,Negative,Autophagy,-0.4056136586885814
+1,Negative,Signaling by ALK in cancer,-0.3995057027215131
+1,Negative,p75 NTR receptor-mediated signalling,-0.3431643901017022
+1,Negative,Selective autophagy,-0.31990737927817575
+1,Negative,Neddylation,-0.3182105868573721
+1,Negative,Diseases of signal transduction by growth factor receptors and second messengers,-0.2895833198376193
+1,Negative,Interleukin-1 signaling,-0.2175575211782315
+1,Negative,Immunoregulatory interactions between a Lymphoid and a non-Lymphoid cell,-0.2091956917629868
+1,Negative,Developmental Biology,-0.19834569214155126
+1,Negative,Late Phase of HIV Life Cycle,-0.18776909157993418
+1,Negative,Signaling by CSF1 (M-CSF) in myeloid cells,-0.15795455622725296
+1,Negative,Signaling by GPCR,-0.15020856385373746
+1,Negative,Golgi Associated Vesicle Biogenesis,-0.14474649550146992
+1,Negative,Post-translational protein modification,-0.12608237106187192
+1,Negative,Semaphorin interactions,-0.12545300244424604
+1,Negative,Clathrin-mediated endocytosis,-0.12524420423074756
+1,Negative,Interferon Signaling,-0.12093193243619779
+2,Positive,Late Phase of HIV Life Cycle,0.36785258311772634
+2,Positive,KEAP1-NFE2L2 pathway,0.3368245738512695
+2,Positive,SARS-CoV Infections,0.2167656543006815
+2,Positive,SARS-CoV-2 Infection,0.20413288510270694
+2,Positive,Dopamine receptors,0.19922305025204814
+2,Positive,Cargo recognition for clathrin-mediated endocytosis,0.19919912720798755
+2,Positive,Signaling by ALK in cancer,0.1940952278899272
+2,Positive,PINK1-PRKN Mediated Mitophagy,0.1938004649638123
+2,Positive,Signaling by CSF1 (M-CSF) in myeloid cells,0.18803998017820944
+2,Positive,Translation,0.1823363095642512
+2,Positive,Metabolism of steroids,0.17307057678691465
+2,Positive,Signaling by PTK6,0.16196103523310487
+2,Positive,Autophagy,0.153630624181739
+2,Positive,Ion transport by P-type ATPases,0.1253522390181195
+2,Positive,Diseases of signal transduction by growth factor receptors and second messengers,0.10961614240895502
+2,Positive,Selective autophagy,0.10837370991873112
+2,Positive,Immunoregulatory interactions between a Lymphoid and a non-Lymphoid cell,0.10378738703469487
+2,Positive,Neddylation,0.09830670500830757
+2,Positive,Viral Infection Pathways,0.09807861005321572
+2,Positive,p75 NTR receptor-mediated signalling,0.09342039488414021
+2,Negative,Neurodegenerative Diseases,-0.5702120389868529
+2,Negative,Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),-0.4709955380347694
+2,Negative,RHOA GTPase cycle,-0.33797592353446737
+2,Negative,Response to elevated platelet cytosolic Ca2+,-0.33337760305121167
+2,Negative,Amyloid fiber formation,-0.2706111457531294
+2,Negative,Interleukin-1 signaling,-0.256951534944353
+2,Negative,Infectious disease,-0.24345966627938306
+2,Negative,Post-translational protein modification,-0.23320777047007235
+2,Negative,FOXO-mediated transcription of cell death genes,-0.21011665850305827
+2,Negative,trans-Golgi Network Vesicle Budding,-0.2039881945808886
+2,Negative,TGFBR3 PTM regulation,-0.16195122383628488
+2,Negative,RHO GTPase cycle,-0.15938234182503047
+2,Negative,Extracellular matrix organization,-0.15911865317505036
+2,Negative,Sphingolipid metabolism,-0.15618109977645983
+2,Negative,Signaling by Receptor Tyrosine Kinases,-0.14569003960045
+2,Negative,"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",-0.14542675910885394
+2,Negative,Signaling by Interleukins,-0.14071226830039832
+2,Negative,GPCR ligand binding,-0.1401442085194492
+2,Negative,EPH-Ephrin signaling,-0.13553165238901035
+2,Negative,G alpha (q) signalling events,-0.12923103191733226

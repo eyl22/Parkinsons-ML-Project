@@ -1,0 +1,77 @@
+EXTENDED ANCESTRY DIAGNOSTICS: all_patients
+================================================================================
+
+PC BY SUBTYPE TESTS
+                 pc  n_nonmissing      kw_p   anova_p  ols_subtype_p    eta_sq  n_used  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0   Genetic_PRS_PC1           420  0.265544  0.010791       0.010791  0.026486     420       -0.305405           86       -0.054208          103       -0.161949          118        0.199483          113
+1   Genetic_PRS_PC2           420  0.489128  0.056707       0.056707  0.017925     420        0.041677           86        0.206323          103        0.053342          118        0.507545          113
+2   Genetic_PRS_PC3           420  0.243521  0.138801       0.138801  0.013112     420        0.681405           86        0.573721          103        0.588581          118        0.471977          113
+3   Genetic_PRS_PC4           420  0.050409  0.480160       0.480160  0.005920     420        0.592672           86        0.409455          103        0.546922          118        0.470073          113
+4   Genetic_PRS_PC5           420  0.049441  0.186874       0.186874  0.011463     420        0.083196           86        0.345612          103        0.185271          118       -0.018826          113
+5   Genetic_PRS_PC6           420  0.764696  0.409349       0.409349  0.006908     420       -0.178718           86       -0.072430          103       -0.122293          118       -0.253841          113
+6   Genetic_PRS_PC7           420  0.755669  0.872350       0.872350  0.001688     420       -0.051325           86        0.037357          103       -0.004336          118        0.057347          113
+7   Genetic_PRS_PC8           420  0.922296  0.345251       0.345251  0.007933     420       -0.295939           86       -0.208517          103       -0.310179          118       -0.374181          113
+8   Genetic_PRS_PC9           420  0.300404  0.078519       0.078519  0.016196     420       -0.020226           86        0.034603          103        0.083589          118       -0.236244          113
+9  Genetic_PRS_PC10           420  0.599773  0.397285       0.397285  0.007090     420       -0.081359           86       -0.006619          103       -0.090013          118       -0.239775          113
+
+PC-ONLY SUBTYPE PREDICTION
+PC-ONLY SUBTYPE PREDICTION
+======================================================================
+Patients used: 420
+PCs used: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+CV folds: 5
+CV accuracy: 0.2405
+CV balanced accuracy: 0.2445
+CV macro F1: 0.2404
+Majority-class baseline accuracy: 0.2810
+Majority-class baseline balanced accuracy: 0.2500
+
+Confusion matrix:
+                pred_subtype_0  pred_subtype_1  pred_subtype_2  pred_subtype_3
+true_subtype_0              26              20              25              15
+true_subtype_1              40              23              18              22
+true_subtype_2              39              31              21              27
+true_subtype_3              35              26              21              31
+
+MAIN ANCESTRY SUBGROUP
+MAIN ANCESTRY SUBGROUP
+======================================================================
+Source: PC-defined ancestry-like groups from ancestry PCs
+Main group label: 0
+Main group size: 411
+
+PC-DEFINED ANCESTRY GROUPS
+======================================================================
+Rows used: 420
+PCs used: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5']
+Chosen k: 2
+Silhouette: 0.8129
+
+Group sizes:
+   group  n_patients
+0      0         411
+1      1           9
+
+Subtype by group:
+Subtype   0    1    2    3
+group                     
+0        86  100  117  108
+1         0    3    1    5
+
+RESTRICTED SUBGROUP RE-CLUSTERING
+APPROXIMATE SUBGROUP-ONLY RE-CLUSTERING
+======================================================================
+Patients used: 411
+Features used: 85
+PCA components used: 10
+Clusters used: 4
+Adjusted Rand Index vs original subtype labels: 0.3865
+Best-match accuracy vs original subtype labels: 0.6788
+Silhouette: 0.1613
+
+subgroup_recluster   0   1   2   3
+original_subtype                  
+0                   63  15   1   7
+1                    1  90   1   8
+2                    1  16  89  11
+3                    0  69   2  37

@@ -1,0 +1,7 @@
+analysis_set,outcome,model_type,subtype_p_without_pcs,subtype_p_with_pcs
+step4b_highconf,UPDRS3_BL,OLS,0.9186591926536777,0.9398742400293849
+step4b_highconf,Delta_UPDRS3,OLS,0.10301192679162235,0.030071951464131448
+step4b_highconf,Fast_Progressor_Y2,Logit,0.16733353309488785,0.044345845021251676
+step4b_highconf,annual_slope,OLS,0.37493000853409225,0.2505034493269461
+step4b_highconf,rapid_progressor_slope,Logit,0.506489039578685,0.2881581817780845
+step4b_highconf,mixed_model_time_by_subtype,MixedLM,0.22591868697334083,0.09967107423520888

@@ -1,0 +1,14 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=CannotLiftOver,Description="Liftover of a variant that needed reverse-complementing failed for unknown reasons.">
+##FILTER=<ID=IndelStraddlesMultipleIntervals,Description="Reference allele in Indel is straddling multiple intervals in the chain, and so the results are not well defined.">
+##FILTER=<ID=MismatchedRefAllele,Description="Reference allele does not match reference genome sequence after liftover.">
+##FILTER=<ID=NoTarget,Description="Variant could not be lifted between genome builds.">
+##INFO=<ID=AttemptedAlleles,Number=1,Type=String,Description="The alleles of the variant in the TARGET prior to failing due to reference allele mismatching to the target reference.">
+##INFO=<ID=AttemptedLocus,Number=1,Type=String,Description="The locus of the variant in the TARGET prior to failing due to reference allele mismatching to the target reference.">
+##source=variant_table_for_annotation_csv
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr10	47915977	chr10_47915977_A_T	A	T	.	NoTarget	.
+chr10	47916013	chr10_47916013_C_A	C	A	.	NoTarget	.
+chr10	47942072	chr10_47942072_A_G	A	G	.	NoTarget	.
+chr10	47942094	chr10_47942094_T_C	T	C	.	NoTarget	.
+chr10	47943748	chr10_47943748_G_A	G	A	.	NoTarget	.

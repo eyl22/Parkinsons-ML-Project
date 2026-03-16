@@ -1,0 +1,75 @@
+EXTENDED ANCESTRY DIAGNOSTICS: high_confidence_only
+================================================================================
+
+PC BY SUBTYPE TESTS
+                 pc  n_nonmissing      kw_p   anova_p  ols_subtype_p    eta_sq  n_used  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0   Genetic_PRS_PC1           291  0.058432  0.042539       0.042539  0.021687     291        0.171718          135       -0.268456           80       -0.037992           76
+1   Genetic_PRS_PC2           291  0.165516  0.191064       0.191064  0.011428     291        0.452287          135        0.135935           80        0.083642           76
+2   Genetic_PRS_PC3           291  0.376671  0.224635       0.224635  0.010316     291        0.538642          135        0.680335           80        0.542028           76
+3   Genetic_PRS_PC4           291  0.057800  0.568991       0.568991  0.003908     291        0.461726          135        0.603532           80        0.521910           76
+4   Genetic_PRS_PC5           291  0.044838  0.877107       0.877107  0.000910     291        0.104338          135        0.206883           80        0.143424           76
+5   Genetic_PRS_PC6           291  0.956396  0.983431       0.983431  0.000116     291       -0.176178          135       -0.161239           80       -0.155814           76
+6   Genetic_PRS_PC7           291  0.734299  0.563328       0.563328  0.003977     291       -0.044108          135        0.107401           80        0.001691           76
+7   Genetic_PRS_PC8           291  0.579219  0.576193       0.576193  0.003821     291       -0.374072          135       -0.277448           80       -0.317641           76
+8   Genetic_PRS_PC9           291  0.102781  0.055338       0.055338  0.019899     291       -0.244238          135        0.027454           80        0.047606           76
+9  Genetic_PRS_PC10           291  0.547542  0.397525       0.397525  0.006386     291       -0.266670          135       -0.072236           80       -0.179099           76
+
+PC-ONLY SUBTYPE PREDICTION
+PC-ONLY SUBTYPE PREDICTION
+======================================================================
+Patients used: 291
+PCs used: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+CV folds: 5
+CV accuracy: 0.3093
+CV balanced accuracy: 0.3026
+CV macro F1: 0.2991
+Majority-class baseline accuracy: 0.4639
+Majority-class baseline balanced accuracy: 0.3333
+
+Confusion matrix:
+                pred_subtype_0  pred_subtype_1  pred_subtype_2
+true_subtype_0              45              53              37
+true_subtype_1              26              27              27
+true_subtype_2              25              33              18
+
+MAIN ANCESTRY SUBGROUP
+MAIN ANCESTRY SUBGROUP
+======================================================================
+Source: PC-defined ancestry-like groups from ancestry PCs
+Main group label: 0
+Main group size: 283
+
+PC-DEFINED ANCESTRY GROUPS
+======================================================================
+Rows used: 291
+PCs used: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5']
+Chosen k: 2
+Silhouette: 0.7966
+
+Group sizes:
+   group  n_patients
+0      0         283
+1      1           8
+
+Subtype by group:
+Subtype    0   1   2
+group               
+0        129  79  75
+1          6   1   1
+
+RESTRICTED SUBGROUP RE-CLUSTERING
+APPROXIMATE SUBGROUP-ONLY RE-CLUSTERING
+======================================================================
+Patients used: 283
+Features used: 85
+PCA components used: 10
+Clusters used: 4
+Adjusted Rand Index vs original subtype labels: 0.3935
+Best-match accuracy vs original subtype labels: 0.6714
+Silhouette: 0.1508
+
+subgroup_recluster   0   1   2   3
+original_subtype                  
+0                   90   0   0  39
+1                   13  55   2   9
+2                   18   1  45  11

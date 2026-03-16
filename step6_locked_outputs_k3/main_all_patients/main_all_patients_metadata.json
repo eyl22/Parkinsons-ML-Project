@@ -1,0 +1,33 @@
+{
+  "analysis_name": "main_all_patients",
+  "n_patients": 733,
+  "n_features": 85,
+  "classes": [
+    0,
+    1,
+    2
+  ],
+  "scorer": "balanced_accuracy",
+  "outer_folds": 5,
+  "inner_folds": 5,
+  "best_params_full_refit": {
+    "clf__C": 0.1,
+    "clf__class_weight": "balanced"
+  },
+  "best_inner_score_full_refit": 0.8748264240877333,
+  "summary_metrics": {
+    "N": 733.0,
+    "Num_Subtypes": 3.0,
+    "Accuracy": 0.878581173260573,
+    "Balanced_Accuracy": 0.8722101178905605,
+    "Macro_F1": 0.8755944292228008,
+    "Weighted_F1": 0.8781228688001709,
+    "Macro_OVR_AUROC": 0.9671190713193655,
+    "Log_Loss": 0.3431202754427616,
+    "Mean_Max_Pred_Prob": 0.8667669616656187,
+    "Median_Max_Pred_Prob": 0.9558481924729894,
+    "Frac_Max_Prob_ge_0_70": 0.8171896316507503,
+    "Frac_Max_Prob_ge_0_80": 0.7353342428376535,
+    "Frac_Max_Prob_ge_0_90": 0.6180081855388813
+  }
+}

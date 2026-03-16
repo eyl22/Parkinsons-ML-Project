@@ -1,0 +1,40 @@
+ANCESTRY-SENSITIVE VALIDATION: all_patients
+================================================================================
+
+PC columns found: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+
+Analysis: annual_slope
+  No PCs   -> p = 0.22863667795431314, n = 374
+  With PCs -> p = 0.2509645230820012, n = 368
+  Means/rates no PCs: {0: 1.6592986158995624, 1: 2.296561820475873, 2: 1.8472130958859634, 3: 2.1706444834386485}
+  Means/rates with PCs: {0: 1.6592986158995624, 1: 2.296561820475873, 2: 1.8472130958859634, 3: 2.1706444834386485}
+
+Analysis: baseline_updrs3
+  No PCs   -> p = 0.8230958953588037, n = 403
+  With PCs -> p = 0.7919498806090737, n = 391
+  Means/rates no PCs: {0: 20.954545454545453, 1: 21.708333333333332, 2: 20.28448275862069, 3: 21.346153846153847}
+  Means/rates with PCs: {0: 20.954545454545453, 1: 21.708333333333332, 2: 20.28448275862069, 3: 21.346153846153847}
+
+Analysis: mixed_model_time_by_subtype
+  No PCs   -> p = 0.1372461266392681, n = 374
+  With PCs -> p = 0.09660542179555162, n = 368
+  Means/rates no PCs: model_tag=random_slope_full; rows=5873; patients=374
+  Means/rates with PCs: model_tag=random_slope_full; rows=5776; patients=368
+
+Analysis: rapid_progressor_slope
+  No PCs   -> p = 0.09852910585262106, n = 374
+  With PCs -> p = 0.10288784696081868, n = 368
+  Means/rates no PCs: {0: 0.18292682926829268, 1: 0.25, 2: 0.22123893805309736, 3: 0.32967032967032966}
+  Means/rates with PCs: {0: 0.18292682926829268, 1: 0.25, 2: 0.22123893805309736, 3: 0.32967032967032966}
+
+Analysis: rapid_progressor_y2
+  No PCs   -> p = 0.042362280380946575, n = 339
+  With PCs -> p = 0.03993852963505061, n = 334
+  Means/rates no PCs: {0: 0.6301369863013698, 1: 0.4691358024691358, 2: 0.47058823529411764, 3: 0.6265060240963856}
+  Means/rates with PCs: {0: 0.6301369863013698, 1: 0.4691358024691358, 2: 0.47058823529411764, 3: 0.6265060240963856}
+
+Analysis: year2_delta_updrs3
+  No PCs   -> p = 0.05663086457929868, n = 339
+  With PCs -> p = 0.04228125080785798, n = 334
+  Means/rates no PCs: {0: 6.890410958904109, 1: 4.493827160493828, 2: 3.9411764705882355, 3: 7.048192771084337}
+  Means/rates with PCs: {0: 6.890410958904109, 1: 4.493827160493828, 2: 3.9411764705882355, 3: 7.048192771084337}

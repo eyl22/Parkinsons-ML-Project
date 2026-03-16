@@ -1,0 +1,47 @@
+STEP 4B: ANCESTRY-SENSITIVE VALIDATION SUMMARY
+================================================================================
+
+INPUT FILES
+SUBTYPE_FILE_ALL: .\step3_k4_patient_subtypes_with_confidence.csv
+SUBTYPE_FILE_HIGHCONF: .\step3_high_confidence_patient_subtypes.csv
+STEP2_FINAL: .\step2_clinical_utility_dataset_expanded.csv
+STEP2_LONG: .\step2_longitudinal_updrs3_dataset.csv
+STATUS_FILE: .\Participant_Status_08Mar2026.csv
+OPTIONAL_ANCESTRY_FILE: .\PPMI_Project_9001_20250624_08Mar2026.csv
+
+GLOBAL SUMMARY
+Ancestry PC columns found in final dataset: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+Number of ancestry PCs found: 10
+PD-only restriction enabled: True
+Minimum follow-up years for longitudinal analysis: 1.5
+Rapid-progressor slope threshold: 3.0
+
+ALL PATIENTS
+Baseline/final patients: 440
+Longitudinal patients: 374
+Subtype counts: {0: 71, 1: 113, 2: 255, 3: 1}
+PCs used in with-PC models: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+
+HIGH-CONFIDENCE PATIENTS
+Baseline/final patients: 440
+Longitudinal patients: 374
+Subtype counts: {0: 71, 1: 113, 2: 255, 3: 1}
+PCs used in with-PC models: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+
+KEY MODEL COMPARISON: ALL PATIENTS
+  analysis_set                      outcome model_type  subtype_p_without_pcs  subtype_p_with_pcs
+0   step4b_all                    UPDRS3_BL        OLS               0.918659            0.939874
+1   step4b_all                 Delta_UPDRS3        OLS               0.103012            0.030072
+2   step4b_all           Fast_Progressor_Y2      Logit               0.167334            0.044346
+3   step4b_all                 annual_slope        OLS               0.374930            0.250503
+4   step4b_all       rapid_progressor_slope      Logit               0.506489            0.288158
+5   step4b_all  mixed_model_time_by_subtype    MixedLM               0.225919            0.099671
+
+KEY MODEL COMPARISON: HIGH-CONFIDENCE PATIENTS
+      analysis_set                      outcome model_type  subtype_p_without_pcs  subtype_p_with_pcs
+0  step4b_highconf                    UPDRS3_BL        OLS               0.918659            0.939874
+1  step4b_highconf                 Delta_UPDRS3        OLS               0.103012            0.030072
+2  step4b_highconf           Fast_Progressor_Y2      Logit               0.167334            0.044346
+3  step4b_highconf                 annual_slope        OLS               0.374930            0.250503
+4  step4b_highconf       rapid_progressor_slope      Logit               0.506489            0.288158
+5  step4b_highconf  mixed_model_time_by_subtype    MixedLM               0.225919            0.099671

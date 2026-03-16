@@ -1,0 +1,5 @@
+Subtype,n_variants_scored,best_expression_score_mean_abs,best_expression_score_max_abs,best_splicing_score_mean_abs,best_splicing_score_max_abs,best_accessibility_score_mean_abs,best_accessibility_score_max_abs,best_histone_score_mean_abs,best_histone_score_max_abs,best_tf_binding_score_mean_abs,best_tf_binding_score_max_abs,dominant_mechanism_by_mean_abs_score
+0,10,,,,,,,,,,,
+1,10,,,,,,,,,,,
+2,10,,,,,,,,,,,
+3,4,,,,,,,,,,,

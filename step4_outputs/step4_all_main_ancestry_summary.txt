@@ -1,0 +1,44 @@
+STEP 4 SUMMARY: all_patients_main_ancestry_group
+======================================================================
+
+Subtype-file patients: 411
+Patients in baseline final dataset: 411
+Patients in longitudinal motor dataset: 361
+Subtype counts:
+{0: 86, 1: 100, 2: 117, 3: 108}
+
+PC columns found: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+Number of PC columns found: 10
+
+MOTOR BASELINE RESULTS
+     outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  UPDRS3_BL           385  0.784577  0.758486       0.836766         384       20.566265           83       21.634409           93       20.330357          112       20.721649           97
+
+NON-MOTOR BASELINE RESULTS
+Empty DataFrame
+Columns: []
+Index: []
+
+YEAR 2 DELTA RESULTS
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  Delta_UPDRS3           327  0.044595  0.033854         0.0535         327        6.985714           70        4.230769           78        3.940594          101         7.24359           78
+
+ANNUAL SLOPE RESULTS
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
+0  annual_slope           361  0.267174  0.223322       0.256289         361        1.648843           79        2.253812           85          1.8539          111        2.261759           86
+
+RAPID PROGRESSOR (YEAR 2) OMNIBUS P
+0.07536893844546569
+Rates by subtype:
+{0: 0.6285714285714286, 1: 0.46153846153846156, 2: 0.4752475247524752, 3: 0.6282051282051282}
+
+RAPID PROGRESSOR (ANNUAL SLOPE) OMNIBUS P
+0.09305800353128574
+Rates by subtype:
+{0: 0.189873417721519, 1: 0.24705882352941178, 2: 0.22522522522522523, 3: 0.3488372093023256}
+
+MIXED MODEL INTERACTION P
+0.10879691763897882
+Mixed model version: random_slope_full
+Mixed model rows: 5669
+Mixed model patients: 361

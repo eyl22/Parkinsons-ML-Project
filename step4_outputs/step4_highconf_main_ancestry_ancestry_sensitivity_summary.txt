@@ -1,0 +1,40 @@
+ANCESTRY-SENSITIVE VALIDATION: high_confidence_only_main_ancestry_group
+================================================================================
+
+PC columns found: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
+
+Analysis: annual_slope
+  No PCs   -> p = 0.6305280167593459, n = 248
+  With PCs -> p = 0.7431153272145581, n = 248
+  Means/rates no PCs: {0: 2.1647876198754648, 1: 1.846736185313616, 2: 2.1765112584995574}
+  Means/rates with PCs: {0: 2.1647876198754648, 1: 1.846736185313616, 2: 2.1765112584995574}
+
+Analysis: baseline_updrs3
+  No PCs   -> p = 0.3658042663415685, n = 268
+  With PCs -> p = 0.3863642240886629, n = 268
+  Means/rates no PCs: {0: 20.983193277310924, 1: 21.263157894736842, 2: 19.301369863013697}
+  Means/rates with PCs: {0: 20.983193277310924, 1: 21.263157894736842, 2: 19.301369863013697}
+
+Analysis: mixed_model_time_by_subtype
+  No PCs   -> p = 0.5936911822141051, n = 248
+  With PCs -> p = 0.5921669635598209, n = 248
+  Means/rates no PCs: model_tag=random_slope_full; rows=3914; patients=248
+  Means/rates with PCs: model_tag=random_slope_full; rows=3914; patients=248
+
+Analysis: rapid_progressor_slope
+  No PCs   -> p = 0.23764266453501187, n = 248
+  With PCs -> p = 0.2875177612745432, n = 248
+  Means/rates no PCs: {0: 0.30275229357798167, 1: 0.19117647058823528, 2: 0.28169014084507044}
+  Means/rates with PCs: {0: 0.30275229357798167, 1: 0.19117647058823528, 2: 0.28169014084507044}
+
+Analysis: rapid_progressor_y2
+  No PCs   -> p = 0.27749574122176973, n = 223
+  With PCs -> p = 0.17557305609221582, n = 223
+  Means/rates no PCs: {0: 0.5252525252525253, 1: 0.6557377049180327, 2: 0.5555555555555556}
+  Means/rates with PCs: {0: 0.5252525252525253, 1: 0.6557377049180327, 2: 0.5555555555555556}
+
+Analysis: year2_delta_updrs3
+  No PCs   -> p = 0.35813368731588396, n = 223
+  With PCs -> p = 0.2518150879624271, n = 223
+  Means/rates no PCs: {0: 5.909090909090909, 1: 7.60655737704918, 2: 5.222222222222222}
+  Means/rates with PCs: {0: 5.909090909090909, 1: 7.60655737704918, 2: 5.222222222222222}

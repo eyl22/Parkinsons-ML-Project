@@ -1,0 +1,96 @@
+Subtype,VAR_ID,CHROM,POS,REF,ALT,HGVS_ID,GENE_NAME,EFFECT,IMPACT,RSID,CADD_PHRED,delta_mean_dosage,carrier_rate_diff,p_value,fdr_bh,selection_reason,alphagenome_interval,alphagenome_error,mechanistic_strength
+0,chr9_129460396_C_T,chr9,129460396,C,T,chr9:g.129460396C>T,LMX1B,3_prime_UTR_variant,MODIFIER,rs10987416,2.531,0.14936106579662856,0.14936106579662856,0.0027273651310726365,0.22707112402494586,fallback_top_positive_effect,chr9:129394859-129525931,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+0,chr9_129459438_G_A,chr9,129459438,G,A,chr9:g.129459438G>A,LMX1B,3_prime_UTR_variant,MODIFIER,rs10987413,3.895,0.13666394779771618,0.13666394779771618,0.005844593461013081,0.22707112402494586,fallback_top_positive_effect,chr9:129393901-129524973,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+0,chr9_129459478_C_T,chr9,129459478,C,T,chr9:g.129459478C>T,LMX1B,3_prime_UTR_variant,MODIFIER,rs10987414,2.904,0.13666394779771618,0.13666394779771618,0.005844593461013081,0.22707112402494586,fallback_top_positive_effect,chr9:129393941-129525013,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+0,chr21_27348372_A_G,chr21,27348372,A,G,chr21:g.27348372A>G,APP,intron_variant,MODIFIER,rs3737413,10.27,0.1320690592713431,0.1320690592713431,0.0055108765548175145,0.22707112402494586,fallback_top_positive_effect,chr21:27282835-27413907,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+0,chr9_129459314_C_T,chr9,129459314,C,T,chr9:g.129459314C>T,LMX1B,3_prime_UTR_variant,MODIFIER,rs34200683,2.381,0.12489124524197937,0.12489124524197937,0.011905929176331143,0.22707112402494586,fallback_top_positive_effect,chr9:129393777-129524849,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+1,chr5_179264915_G_T,chr5,179264915,G,T,chr5:g.179264915G>T,SQSTM1,3_prime_UTR_variant,MODIFIER,rs1065154,3.404,0.17295655001422594,0.17295655001422594,6.913980616447587e-07,0.001589063211680204,top_enriched_fdr<=0.1,chr5:179199378-179330450,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+1,chr5_179264731_T_C,chr5,179264731,T,C,chr5:g.179264731T>C,C5orf45,missense_variant,MODERATE,rs10277,0.001,0.16756086656098845,0.16756086656098845,1.2643697263568552e-06,0.0021794573158076293,top_enriched_fdr<=0.1,chr5:179199194-179330266,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+1,chr9_136509448_C_G,chr9,136509448,C,G,chr9:g.136509448C>G,,,,rs1611126,3.588,0.110880786895907,0.110880786895907,0.00023396146344270886,0.32263285808749553,fallback_top_positive_effect,chr9:136443911-136574983,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+1,chr5_1394600_C_G,chr5,1394600,C,G,chr5:g.1394600C>G,,,,rs11564774,4.734,0.1197110108523351,0.1197110108523351,0.005350170826607642,0.4791957988512163,fallback_top_positive_effect,chr5:1329063-1460135,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+1,chr18_21140432_T_C,chr18,21140432,T,C,chr18:g.21140432T>C,,,,rs1805081,1.517,0.10602365565174976,0.10602365565174976,0.012308177447521974,0.4791957988512163,fallback_top_positive_effect,chr18:21074895-21205967,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+2,chr5_179264915_G_T,chr5,179264915,G,T,chr5:g.179264915G>T,SQSTM1,3_prime_UTR_variant,MODIFIER,rs1065154,3.404,0.4169428047408412,0.4169428047408412,5.751734154311784e-43,3.965820699397975e-39,top_enriched_fdr<=0.1,chr5:179199378-179330450,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+2,chr5_179264731_T_C,chr5,179264731,T,C,chr5:g.179264731T>C,C5orf45,missense_variant,MODERATE,rs10277,0.001,0.4012607308539988,0.4012607308539988,1.670259298015637e-40,5.758218929908909e-37,top_enriched_fdr<=0.1,chr5:179199194-179330266,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+2,chr5_179260153_C_T,chr5,179260153,C,T,chr5:g.179260153C>T,SQSTM1,synonymous_variant,LOW,rs4935,11.2,0.43284065163448054,0.43284065163448054,8.132427042114637e-36,1.8691028151793475e-32,top_enriched_fdr<=0.1,chr5:179194616-179325688,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+2,chr21_27423561_G_T,chr21,27423561,G,T,chr21:g.27423561G>T,APP,intron_variant,MODIFIER,rs2070655,1.437,0.45110429542407104,0.45110429542407104,6.822321048951285e-34,1.1759975908129777e-30,top_enriched_fdr<=0.1,chr21:27358024-27489096,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+2,chr21_27348372_A_G,chr21,27348372,A,G,chr21:g.27348372A>G,APP,intron_variant,MODIFIER,rs3737413,10.27,0.27688300479324324,0.27688300479324324,1.081999095313585e-14,1.4920767524374336e-11,top_enriched_fdr<=0.1,chr21:27282835-27413907,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+3,chr4_90760828_C_T,chr4,90760828,C,T,chr4:g.90760828C>T,SNCA,upstream_gene_variant,MODIFIER,rs2583988,2.706,0.04172366621067031,0.04172366621067031,0.9074596610797945,0.9791350730639019,fallback_top_positive_effect,chr4:90695291-90826363,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+3,chr4_90760221_A_C,chr4,90760221,A,C,chr4:g.90760221A>C,SNCA,upstream_gene_variant,MODIFIER,rs2583987,1.054,0.03898768809849523,0.03898768809849523,0.9136420233815553,0.9791350730639019,fallback_top_positive_effect,chr4:90694684-90825756,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",
+3,chr4_90756421_G_C,chr4,90756421,G,C,chr4:g.90756421G>C,SNCA,sequence_feature,LOW,rs2028535,0.068,0.03761969904240764,0.03761969904240764,0.9167322004483083,0.9791350730639019,fallback_top_positive_effect,chr4:90690884-90821956,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_message:""API key not valid. Please pass a valid API key."", grpc_status:3}""
+>",
+3,chr4_90753960_C_T,chr4,90753960,C,T,chr4:g.90753960C>T,SNCA,sequence_feature,LOW,rs2583983,4.264,0.034883720930232565,0.034883720930232565,0.9229106598720465,0.9791350730639019,fallback_top_positive_effect,chr4:90688423-90819495,"<_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVALID_ARGUMENT
+	details = ""API key not valid. Please pass a valid API key.""
+	debug_error_string = ""UNKNOWN:Error received from peer ipv4:142.251.210.234:443 {grpc_status:3, grpc_message:""API key not valid. Please pass a valid API key.""}""
+>",

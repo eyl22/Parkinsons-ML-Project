@@ -57,7 +57,7 @@ compare_k_values = [3, 4]
 # Final chosen settings
 tsne_n_components_chosen = 3
 perplexity_chosen = 50.0
-final_k_chosen = 4
+final_k_chosen = 3
 
 # Confidence thresholds
 gmm_high_confidence_threshold = 0.80
