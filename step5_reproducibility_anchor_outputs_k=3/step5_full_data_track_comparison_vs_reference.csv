@@ -1,0 +1,3 @@
+Track,ARI_vs_Reference,NMI_vs_Reference,Accuracy_vs_Reference,Mean_Subtype_Signature_Correlation_vs_Reference,Flattened_Signature_Correlation_vs_Reference,Cluster_Sizes,Mapping_Method
+tSNE_rediscovery,1.0,1.0,1.0,1.0,0.9999999999999998,"0:304, 1:197, 2:232",full_data_overlap_to_reference
+PCA_anchor,0.3144809170094154,0.3333068225101035,0.6562073669849932,0.5700386892147661,0.3451635947135491,"0:505, 1:2, 2:226",full_data_overlap_to_reference

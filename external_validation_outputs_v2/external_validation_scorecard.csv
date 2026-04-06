@@ -1,0 +1,9 @@
+Component,Metric,Value,Status,Interpretation
+Training projection model,Cross-validated accuracy / macro F1,accuracy=0.877; macro_f1=0.875,PASS,Checks whether the locked subtype projection model is strong enough to transport externally.
+Feature alignment,Missing / extra external pathway features,missing=0; extra=0,PASS,Near-zero missing features supports a clean transport of the discovery feature space.
+External assignment confidence,High-confidence fraction / mean max probability,high_conf=0.898; mean_max_prob=0.947,PASS,Shows whether external patients map confidently into the discovery subtype space.
+External subtype coverage,Projected subtype diversity,2,PASS,At least two externally observed projected subtypes is the minimum for a non-trivial replication signal.
+External clinical replication,FDR-significant subtype-outcome differences,0,CAUTION,External subtype differences in available BioFIND phenotypes strengthen clinical relevance.
+Added value beyond baseline clinical covariates,FDR-significant baseline+subtype improvements,1,PASS,Subtype should improve at least some external models beyond baseline clinical covariates.
+External unsupervised rediscovery,BioFIND Step 3-like rediscovery completed,True,PASS,Direct external rediscovery is stronger than projection alone because it re-runs the clustering logic in the new cohort.
+Biological signature replication,Matched mean cosine / Pearson,cosine=-0.003; pearson=-0.003,PARTIAL,Positive moderate similarity would support one-to-one biological subtype replication; weak similarity supports only partial replication.

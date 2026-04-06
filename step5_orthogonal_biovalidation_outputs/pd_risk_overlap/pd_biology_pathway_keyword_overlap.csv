@@ -1,0 +1,36 @@
+subtype,pathway,score,range,pd_biology_bucket
+0,PINK1-PRKN Mediated Mitophagy,0.8471129796013446,1.6173892373965024,lysosome_autophagy
+0,KEAP1-NFE2L2 pathway,0.8004737705217113,1.592600887108485,mitochondria_stress
+0,Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),0.930574176585891,1.4700855894260068,growth_factor_rtks
+0,Interleukin-1 signaling,1.3228840652369285,1.3471104664765334,immune_inflammation
+0,Signaling by ALK in cancer,0.7774972393508424,1.3355206810936522,growth_factor_rtks
+0,Neddylation,0.7034638262520602,1.3201516759975858,proteostasis_ubiquitin
+0,G alpha (q) signalling events,0.8196533563912591,1.2696592717342274,gprotein_signaling
+0,Selective autophagy,0.6699019530552879,1.2648009851729956,lysosome_autophagy
+0,Diseases of signal transduction by growth factor receptors and second messengers,0.7554625620790602,1.2574242304679046,growth_factor_rtks
+0,Post-translational protein modification,1.09563191200508,1.2140452836763984,proteostasis_ubiquitin
+0,G alpha (i) signalling events,0.7744667252776143,1.1594844732347942,gprotein_signaling
+0,Autophagy,0.5910827863779164,1.1415392879118438,lysosome_autophagy
+0,Signaling by Interleukins,0.9763158613795603,1.0371672455665968,immune_inflammation
+0,GPCR ligand binding,0.6432885731560125,0.9152640097620164,gprotein_signaling
+0,trans-Golgi Network Vesicle Budding,0.694167695247937,0.9135114206438693,vesicle_endocytosis
+0,Signaling by GPCR,0.6211554667980534,0.8452549744705695,gprotein_signaling
+0,Adaptive Immune System,0.3400808756882472,0.5120506053654816,immune_inflammation
+0,"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",0.45588336514106365,0.49230964130629895,gprotein_signaling
+0,Clathrin-mediated endocytosis,0.3214930358756106,0.48473599167245507,vesicle_endocytosis
+0,Intra-Golgi and retrograde Golgi-to-ER traffic,0.34009235254492703,0.45141502685314794,vesicle_endocytosis
+0,Chaperone Mediated Autophagy,0.2541643363748798,0.4324549823150526,lysosome_autophagy
+0,Neutrophil degranulation,0.30947413620654973,0.41756612862840603,immune_inflammation
+0,Signaling by Receptor Tyrosine Kinases,0.3895114142942292,0.4124051152672194,growth_factor_rtks
+0,Golgi-to-ER retrograde transport,0.3071135976114063,0.3891474127871727,vesicle_endocytosis
+0,Transport to the Golgi and subsequent modification,0.3004532916962505,0.38177941817066563,vesicle_endocytosis
+0,Golgi Associated Vesicle Biogenesis,0.26270975918579115,0.35217589801521887,vesicle_endocytosis
+0,Interleukin-12 signaling,0.3067014209796326,0.3459583711542565,immune_inflammation
+0,Late endosomal microautophagy,0.18534300420736216,0.345723895939007,lysosome_autophagy
+0,RHO GTPase cycle,0.30637688271357466,0.3355236074683067,gprotein_signaling
+0,Dopamine receptors,0.1439038503599751,0.2227135652916976,dopamine_synapse
+0,Retrograde transport at the Trans-Golgi-Network,0.13368775241346395,0.2080236526475177,vesicle_endocytosis
+0,Deubiquitination,0.1472834746669621,0.1931853709258785,proteostasis_ubiquitin
+1,Transmission across Chemical Synapses,0.08352864150950105,0.1287106881206383,dopamine_synapse
+2,Cargo recognition for clathrin-mediated endocytosis,0.3159282026636601,0.6158918405139968,vesicle_endocytosis
+2,Signaling by CSF1 (M-CSF) in myeloid cells,0.21407794655115042,0.3646028213121052,immune_inflammation

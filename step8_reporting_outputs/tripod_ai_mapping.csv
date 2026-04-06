@@ -1,0 +1,11 @@
+tripod_ai_item,expectation_for_paper,status,evidence,notes
+Title/abstract,State this is a prediction-model study and specify subtype-augmented comparison,present_but_needs_editorial_polish,step4_all_incremental_prediction_summary.txt,Name the primary endpoint and baseline-vs-plus-subtype framing explicitly in the abstract.
+Source of data / participants,"Describe discovery and external cohorts, dates, and analytic cohort construction",supported_by_code_outputs,discovery_analytic_flow.csv; external_analytic_flow.csv,Analytic flow is recoverable even without formal screening file.
+Outcome definition,"Define Fast_Progressor_Y2, rapid_progressor_slope, annual_slope, delta_UPDRS3, medication initiation",supported_but_editorial_check_needed,Step4_with_ancestry.py; step4_incremental_prediction_overview.csv,Pull exact definitions into methods appendix.
+Predictors,"Document baseline clinical variables, ancestry PCs, and hard subtype",supported_by_code_outputs,step4_incremental_prediction_overview.csv,Feature lists are explicit in frozen outputs.
+Missing data,Report variable-level missingness and analysis-specific denominators,generated_here,discovery_variable_missingness.csv; analysis_denominators.csv,State complete-case strategy used by the frozen runner.
+Sample size,Report exact N entering each model,generated_here,analysis_denominators.csv,Use denominators table in manuscript supplement.
+Model development / validation,"Describe repeated outer CV, nested tuning, and metrics",supported_by_code_outputs,step4_all_incremental_prediction_summary.txt; step4_all_incremental_prediction_metrics.csv,Keep main text focused on primary outcomes.
+Model performance,"Report discrimination, calibration, and clinical utility",supported_by_code_outputs,step4_all_incremental_prediction_metrics.csv; step4_all_incremental_prediction_calibration.csv; step4_all_incremental_prediction_decision_curve.csv,Do not report AUROC alone.
+Interpretation,Separate primary from sensitivity analyses and avoid overstating small deltas,editorial_judgment_needed,step4_incremental_prediction_overview.csv,Use primary/sensitivity wording consistently.
+Availability / reproducibility,Document frozen runner/config and downstream reporting step,supported_by_code_outputs,Step4_with_ancestry.py; step8_reporting_transparency_pack.py,Add repository / version identifier in manuscript.

@@ -1,0 +1,5 @@
+Component,Metric,Value,Status
+External clinical replication,Continuous outcome subtype differences (FDR<=0.10),0,CAUTION
+External clinical replication,Binary outcome subtype differences (FDR<=0.10),0,CAUTION
+Added value beyond baseline clinical covariates,Continuous outcomes improved by subtype (FDR<=0.10),0,CAUTION
+Added value beyond baseline clinical covariates,Binary outcomes improved by subtype (FDR<=0.10),1,PASS

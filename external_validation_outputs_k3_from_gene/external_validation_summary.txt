@@ -1,0 +1,32 @@
+Standalone external validation summary
+================================================
+
+Discovery inputs
+- training pathways: D:\My code in VS\Parkinsons-ML-Project\patient_by_pathway_burden.csv
+- training subtypes: D:\My code in VS\Parkinsons-ML-Project\step3_patient_subtypes.csv
+- training confidence: D:\My code in VS\Parkinsons-ML-Project\step3_patient_subtypes_with_confidence.csv
+
+External feature inputs
+- Rebuilt external pathway matrix from gene matrix: biofind_patient_by_gene_matrix.csv
+
+- external patients projected: 205
+- frozen subtype counts (training): {0: 304, 1: 197, 2: 232}
+- projected subtype counts (external, primary): {0: 96, 2: 109}
+- projected subtype counts (external, sensitivity): {0: 96, 2: 109}
+- subtype-1 candidates by support analysis: 0
+- subtype-1 rescued in sensitivity analysis: 0
+- external unsupervised k=3 mapped counts: {2: 205}
+- external unsupervised k=3 did not find a cluster best matching training subtype 1
+
+Clinical merge notes
+- Primary Diagnosis: merged 227 rows from Primary_Diagnosis_21Mar2026.csv
+- Screening Demographics: merged 232 rows from Screening_Demographics_21Mar2026.csv
+- Global Unique ID: merged 232 rows from Global_Unique_ID_21Mar2026.csv
+- MDS-UPDRS III: merged 225 rows from MDS_UPDRS_Part_III__Post_Dose__21Mar2026.csv
+- Use of PD Medication: merged 123 rows from Use_of_PD_Medication_21Mar2026.csv
+- MoCA: merged 226 rows from Montreal_Cognitive_Assessment__MoCA__21Mar2026.csv
+- Modified Schwab & England ADL: merged 122 rows from Modified_Schwab___England_ADL_21Mar2026.csv
+- PD Features: merged 123 rows from PD_Features_21Mar2026.csv
+- Restricted to idiopathic PD using Primary Diagnosis: 117 / 205
+
+Output directory: D:\My code in VS\Parkinsons-ML-Project\external_validation_outputs_k3_from_gene

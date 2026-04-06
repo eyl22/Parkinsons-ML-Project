@@ -1,0 +1,2 @@
+n,agreement,num_labels_a,num_labels_b,adjusted_rand_index,normalized_mutual_information
+205,0.3463414634146341,3,2,0.00017696322763373506,0.006342132938764186

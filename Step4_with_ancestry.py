@@ -20,7 +20,7 @@ from sklearn.cluster import KMeans
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import LogisticRegression, LogisticRegressionCV, Ridge, RidgeCV
 from sklearn.metrics import (
     accuracy_score,
     adjusted_rand_score,
@@ -37,6 +37,7 @@ from sklearn.metrics import (
     silhouette_score,
 )
 from sklearn.model_selection import (
+    KFold,
     RepeatedKFold,
     RepeatedStratifiedKFold,
     StratifiedKFold,
@@ -90,6 +91,17 @@ PREDICTION_PC_COUNT = 3
 PREDICTION_MIN_PER_CLASS = 2
 PREDICTION_CALIBRATION_BINS = 10
 PREDICTION_REGRESSION_ALPHA = 1.0
+
+# primary framing changes
+PRIMARY_ANALYSIS_LABEL = "all_patients"
+RUN_HIGHCONF_SENSITIVITY = True
+RUN_CONTINUOUS_PREDICTION_SECONDARY = True
+
+# stronger / stricter prediction settings
+INNER_CV_SPLITS = 3
+LOGISTIC_C_GRID = np.logspace(-3, 3, 9)
+RIDGE_ALPHA_GRID = np.logspace(-3, 3, 13)
+DECISION_CURVE_THRESHOLDS = np.arange(0.05, 0.55, 0.05)
 
 # use a cleaner, publication-style baseline model
 # age + sex + duration + baseline motor + cognition + medication + ancestry PCs
@@ -1406,10 +1418,11 @@ def run_analysis_set(
 
 # ============================================================
 # 2B. STRONGER PREDICTIVE VALUE HELPERS
-# - hard subtype vs soft subtype probabilities/confidence
-# - binary + continuous outcomes
-# - repeated CV with interval summaries
-# - subtype interaction features
+# - primary emphasis: full cohort + hard subtype
+# - stronger clinical baseline comparator
+# - clinically meaningful binary outcomes first
+# - nested tuning inside repeated outer CV
+# - calibration + decision-curve outputs
 # ============================================================
 
 def choose_duration_col(df):
@@ -1420,66 +1433,24 @@ def choose_duration_col(df):
     return None
 
 
-def sort_cols_by_numeric_suffix(cols):
-    def key_fn(x):
-        digits = "".join(ch for ch in str(x) if ch.isdigit())
-        return (0, int(digits)) if digits != "" else (1, str(x))
-    return sorted(cols, key=key_fn)
+def find_first_existing_col(df, candidates):
+    for c in candidates:
+        if c in df.columns:
+            return c
+    return None
 
 
-def get_soft_subtype_prob_cols(df):
-    exclude = {"PATNO", "Subtype", "GMM_Max_Prob", "High_Confidence"}
-    candidates = []
-
-    # first pass: explicit probability-like columns
-    for c in df.columns:
-        if c in exclude:
-            continue
-        cu = str(c).upper()
-        if ("PROB" in cu or "POSTERIOR" in cu) and ("MAX" not in cu) and ("CONF" not in cu):
-            s = pd.to_numeric(df[c], errors="coerce")
-            valid = s.dropna()
-            if len(valid) == 0:
-                continue
-            frac_in_unit = ((valid >= 0) & (valid <= 1)).mean()
-            if frac_in_unit >= 0.95:
-                candidates.append(c)
-
-    # fallback: subtype-like columns in [0,1]
-    if len(candidates) < 2:
-        fallback = []
-        for c in df.columns:
-            if c in exclude:
-                continue
-            cu = str(c).upper()
-            if "SUBTYPE" in cu:
-                s = pd.to_numeric(df[c], errors="coerce")
-                valid = s.dropna()
-                if len(valid) == 0:
-                    continue
-                frac_in_unit = ((valid >= 0) & (valid <= 1)).mean()
-                if frac_in_unit >= 0.95:
-                    fallback.append(c)
-        if len(fallback) >= 2:
-            candidates = fallback
-
-    candidates = list(dict.fromkeys(candidates))
-    return sort_cols_by_numeric_suffix(candidates)
+def get_hy_stage_col(df):
+    return find_first_existing_col(df, [
+        "HYS_BL",
+        "H_Y_BL",
+        "HOEHN_YAHR_BL",
+        "HoehnYahr_BL",
+        "HY_STAGE_BL",
+    ])
 
 
-def get_soft_subtype_feature_cols(df):
-    cols = get_soft_subtype_prob_cols(df)
-
-    if "GMM_Max_Prob" in df.columns:
-        s = pd.to_numeric(df["GMM_Max_Prob"], errors="coerce")
-        if s.notna().sum() > 0 and s.nunique(dropna=True) > 1:
-            cols.append("GMM_Max_Prob")
-
-    cols = list(dict.fromkeys([c for c in cols if c in df.columns]))
-    return cols
-
-
-def get_clean_primary_baseline_cols(df, include_pcs=True):
+def get_strong_primary_baseline_cols(df, include_pcs=True):
     cols = []
 
     for c in ["Age_BL", "Sex"]:
@@ -1490,8 +1461,26 @@ def get_clean_primary_baseline_cols(df, include_pcs=True):
     if duration_col is not None:
         cols.append(duration_col)
 
-    # cleaner publication-style baseline
-    for c in ["UPDRS3_BL", "MoCA_BL", "LEDD_BL"]:
+    hy_col = get_hy_stage_col(df)
+
+    extra_candidates = [
+        "UPDRS3_BL",
+        "MoCA_BL",
+        "LEDD_BL",
+        "SCOPA_AUT_BL",
+        "Epworth_BL",
+        "RBD_BL",
+        "GDS_BL",
+        "UPSIT_BL",
+        "FreezingPastWeek_BL",
+        "FallsPastWeek_BL",
+        "FreezingPast12M_BL",
+        "FallsPast12M_BL",
+    ]
+    if hy_col is not None:
+        extra_candidates.append(hy_col)
+
+    for c in extra_candidates:
         if c in df.columns:
             cols.append(c)
 
@@ -1501,61 +1490,7 @@ def get_clean_primary_baseline_cols(df, include_pcs=True):
     return list(dict.fromkeys(cols))
 
 
-def get_anchor_cols_for_interactions(feature_cols):
-    anchors = []
-    for c in INTERACTION_ANCHOR_PRIORITY:
-        if c in feature_cols:
-            anchors.append(c)
-    return anchors[:MAX_INTERACTION_ANCHORS]
-
-
-def add_soft_subtype_interaction_features(df, base_feature_cols, soft_feature_cols):
-    temp = df.copy()
-    interaction_cols = []
-
-    anchor_cols = get_anchor_cols_for_interactions(base_feature_cols)
-    soft_cols = [c for c in soft_feature_cols if c in temp.columns]
-
-    for a in anchor_cols:
-        a_num = pd.to_numeric(temp[a], errors="coerce")
-        for s in soft_cols:
-            s_num = pd.to_numeric(temp[s], errors="coerce")
-            new_col = f"INT__{a}__x__{s}"
-            temp[new_col] = a_num * s_num
-            interaction_cols.append(new_col)
-
-    return temp, interaction_cols
-
-
-def add_hard_subtype_interaction_features(df, base_feature_cols):
-    temp = df.copy()
-    interaction_cols = []
-    dummy_cols = []
-
-    if "Subtype" not in temp.columns:
-        return temp, dummy_cols, interaction_cols
-
-    subtype_numeric = pd.to_numeric(temp["Subtype"], errors="coerce")
-    dummies = pd.get_dummies(subtype_numeric, prefix="SubtypeDummy")
-    if dummies.shape[1] == 0:
-        return temp, dummy_cols, interaction_cols
-
-    temp = pd.concat([temp, dummies], axis=1)
-    dummy_cols = list(dummies.columns)
-
-    anchor_cols = get_anchor_cols_for_interactions(base_feature_cols)
-    for a in anchor_cols:
-        a_num = pd.to_numeric(temp[a], errors="coerce")
-        for dcol in dummy_cols:
-            d_num = pd.to_numeric(temp[dcol], errors="coerce")
-            new_col = f"INT__{a}__x__{dcol}"
-            temp[new_col] = a_num * d_num
-            interaction_cols.append(new_col)
-
-    return temp, dummy_cols, interaction_cols
-
-
-def make_prediction_pipeline(X_df, task="binary"):
+def make_preprocessor(X_df):
     categorical_cols = []
     for c in X_df.columns:
         if c in ["Sex", "Subtype"]:
@@ -1587,22 +1522,41 @@ def make_prediction_pipeline(X_df, task="binary"):
             categorical_cols
         ))
 
-    preprocessor = ColumnTransformer(transformers=transformers, remainder="drop")
+    return ColumnTransformer(transformers=transformers, remainder="drop")
 
-    if task == "binary":
-        model = LogisticRegression(
-            max_iter=5000,
-            class_weight="balanced",
-            solver="lbfgs",
-            random_state=RANDOM_STATE
-        )
-    else:
-        model = Ridge(alpha=PREDICTION_REGRESSION_ALPHA)
 
-    return Pipeline([
-        ("preprocess", preprocessor),
+def fit_binary_pipeline_nested(X_train, y_train):
+    min_class_n = int(pd.Series(y_train).value_counts().min())
+    inner_splits = max(2, min(INNER_CV_SPLITS, min_class_n))
+
+    model = LogisticRegressionCV(
+        Cs=LOGISTIC_C_GRID,
+        cv=inner_splits,
+        class_weight="balanced",
+        solver="lbfgs",
+        penalty="l2",
+        scoring="roc_auc",
+        max_iter=5000,
+        random_state=RANDOM_STATE,
+        refit=True,
+    )
+
+    pipe = Pipeline([
+        ("preprocess", make_preprocessor(X_train)),
         ("model", model),
     ])
+    pipe.fit(X_train, y_train)
+    return pipe
+
+
+def fit_continuous_pipeline_nested(X_train, y_train):
+    model = RidgeCV(alphas=RIDGE_ALPHA_GRID)
+    pipe = Pipeline([
+        ("preprocess", make_preprocessor(X_train)),
+        ("model", model),
+    ])
+    pipe.fit(X_train, y_train)
+    return pipe
 
 
 def clip_probs(p):
@@ -1651,9 +1605,43 @@ def build_calibration_table(y_true, pred_prob, n_bins=10):
         )
         .reset_index(drop=True)
     )
-
     cal["abs_calibration_error"] = np.abs(cal["observed_rate"] - cal["mean_pred"])
     return cal
+
+
+def build_decision_curve_table(y_true, pred_prob, thresholds=None):
+    y_true = np.asarray(y_true).astype(int)
+    pred_prob = clip_probs(pred_prob)
+
+    if thresholds is None:
+        thresholds = DECISION_CURVE_THRESHOLDS
+
+    n = len(y_true)
+    if n == 0:
+        return pd.DataFrame()
+
+    prevalence = float(np.mean(y_true))
+    rows = []
+
+    for pt in thresholds:
+        pred_class = (pred_prob >= pt).astype(int)
+        tp = int(((pred_class == 1) & (y_true == 1)).sum())
+        fp = int(((pred_class == 1) & (y_true == 0)).sum())
+        weight = pt / (1 - pt)
+
+        net_benefit_model = (tp / n) - (fp / n) * weight
+        net_benefit_all = prevalence - (1 - prevalence) * weight
+
+        rows.append({
+            "threshold": float(pt),
+            "net_benefit_model": float(net_benefit_model),
+            "net_benefit_treat_all": float(net_benefit_all),
+            "net_benefit_treat_none": 0.0,
+            "n_patients": int(n),
+            "prevalence": prevalence,
+        })
+
+    return pd.DataFrame(rows)
 
 
 def compute_binary_prediction_metrics(y_true, pred_prob):
@@ -1710,7 +1698,6 @@ def compute_continuous_prediction_metrics(y_true, pred_value):
 
 def summarize_split_metric_distribution(split_df, metric_cols):
     out = {}
-
     for m in metric_cols:
         vals = pd.to_numeric(split_df[m], errors="coerce").dropna()
         if len(vals) == 0:
@@ -1723,15 +1710,13 @@ def summarize_split_metric_distribution(split_df, metric_cols):
             out[f"{m}_split_sd"] = float(vals.std(ddof=1)) if len(vals) > 1 else 0.0
             out[f"{m}_split_ci_lower"] = float(np.percentile(vals, 2.5))
             out[f"{m}_split_ci_upper"] = float(np.percentile(vals, 97.5))
-
     return out
 
 
 def prepare_prediction_dataset(df, outcome, feature_cols):
     needed_cols = ["PATNO", outcome] + [c for c in feature_cols if c in df.columns]
     needed_cols = list(dict.fromkeys([c for c in needed_cols if c in df.columns]))
-    d = df[needed_cols].copy()
-    return d
+    return df[needed_cols].copy()
 
 
 def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, model_name):
@@ -1741,13 +1726,13 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
         "splitwise_df": pd.DataFrame(),
         "predictions_df": pd.DataFrame(),
         "calibration_df": pd.DataFrame(),
+        "decision_curve_df": pd.DataFrame(),
         "summary_text": "",
     }
 
     d = prepare_prediction_dataset(df, outcome, feature_cols)
     d[outcome] = pd.to_numeric(d[outcome], errors="coerce")
     d = d.dropna(subset=[outcome]).copy()
-
     if d.shape[0] == 0:
         result["summary_text"] = f"{analysis_name} / {model_name}: no usable rows after outcome filtering."
         return result
@@ -1758,7 +1743,6 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
         return result
 
     d[outcome] = d[outcome].astype(int)
-
     if d[outcome].nunique() < 2:
         result["summary_text"] = f"{analysis_name} / {model_name}: only one outcome class available."
         return result
@@ -1803,9 +1787,12 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
         y_train = y[train_idx]
         y_test = y[test_idx]
 
-        pipe = make_prediction_pipeline(X_train, task="binary")
-        pipe.fit(X_train, y_train)
-        pred_prob = pipe.predict_proba(X_test)[:, 1]
+        try:
+            pipe = fit_binary_pipeline_nested(X_train, y_train)
+            pred_prob = pipe.predict_proba(X_test)[:, 1]
+        except Exception as e:
+            result["summary_text"] = f"{analysis_name} / {model_name}: nested binary pipeline failed: {e}"
+            return result
 
         fold_metrics = compute_binary_prediction_metrics(y_test, pred_prob)
         fold_metrics.update({
@@ -1819,7 +1806,7 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
         })
         split_rows.append(fold_metrics)
 
-        fold_pred = pd.DataFrame({
+        pred_rows.append(pd.DataFrame({
             "PATNO": patnos[test_idx],
             "analysis": analysis_name,
             "outcome": outcome,
@@ -1829,8 +1816,7 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
             "fold_idx": int(fold_idx),
             "true_y": y_test,
             "pred_mean": pred_prob,
-        })
-        pred_rows.append(fold_pred)
+        }))
 
     splitwise_df = pd.DataFrame(split_rows)
     pred_long_df = pd.concat(pred_rows, ignore_index=True)
@@ -1891,36 +1877,29 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
         calibration_df["outcome_type"] = "binary"
         calibration_df["model_name"] = model_name
 
+    decision_curve_df = build_decision_curve_table(
+        y_true=predictions_df["true_y"].values,
+        pred_prob=predictions_df["pred_mean"].values,
+        thresholds=DECISION_CURVE_THRESHOLDS
+    )
+    if decision_curve_df.shape[0] > 0:
+        decision_curve_df["analysis"] = analysis_name
+        decision_curve_df["outcome"] = outcome
+        decision_curve_df["outcome_type"] = "binary"
+        decision_curve_df["model_name"] = model_name
+
     lines = []
     lines.append(f"{analysis_name} / {model_name}")
     lines.append("-" * 70)
     lines.append(f"N patients: {summary_row['n_patients']}")
     lines.append(f"N events: {summary_row['n_events']}")
-    lines.append(f"CV: {summary_row['cv_folds']} folds x {summary_row['cv_repeats']} repeats")
+    lines.append(f"Outer CV: {summary_row['cv_folds']} folds x {summary_row['cv_repeats']} repeats")
+    lines.append(f"Nested tuning: LogisticRegressionCV over C grid {list(LOGISTIC_C_GRID)}")
     lines.append(f"Features: {list(X_df.columns)}")
     lines.append(f"Patient-aggregated AUROC: {summary_row['patient_agg_auroc']:.4f}")
     lines.append(f"Patient-aggregated average precision: {summary_row['patient_agg_average_precision']:.4f}")
     lines.append(f"Patient-aggregated Brier score: {summary_row['patient_agg_brier_score']:.4f}")
     lines.append(f"Patient-aggregated log loss: {summary_row['patient_agg_log_loss']:.4f}")
-    lines.append(
-        f"Splitwise AUROC mean [95% interval]: "
-        f"{summary_row['auroc_split_mean']:.4f} "
-        f"[{summary_row['auroc_split_ci_lower']:.4f}, {summary_row['auroc_split_ci_upper']:.4f}]"
-        if pd.notna(summary_row["auroc_split_mean"]) else
-        "Splitwise AUROC mean [95% interval]: NA"
-    )
-    lines.append(
-        f"Splitwise average precision mean [95% interval]: "
-        f"{summary_row['average_precision_split_mean']:.4f} "
-        f"[{summary_row['average_precision_split_ci_lower']:.4f}, {summary_row['average_precision_split_ci_upper']:.4f}]"
-        if pd.notna(summary_row["average_precision_split_mean"]) else
-        "Splitwise average precision mean [95% interval]: NA"
-    )
-    lines.append(
-        f"Patient-aggregated calibration intercept: {summary_row['patient_agg_calibration_intercept']:.4f}"
-        if pd.notna(summary_row["patient_agg_calibration_intercept"]) else
-        "Patient-aggregated calibration intercept: NA"
-    )
     lines.append(
         f"Patient-aggregated calibration slope: {summary_row['patient_agg_calibration_slope']:.4f}"
         if pd.notna(summary_row["patient_agg_calibration_slope"]) else
@@ -1932,6 +1911,7 @@ def run_repeated_binary_prediction(df, outcome, feature_cols, analysis_name, mod
     result["splitwise_df"] = splitwise_df
     result["predictions_df"] = predictions_df
     result["calibration_df"] = calibration_df
+    result["decision_curve_df"] = decision_curve_df
     result["summary_text"] = "\n".join(lines)
     return result
 
@@ -1948,7 +1928,6 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
     d = prepare_prediction_dataset(df, outcome, feature_cols)
     d[outcome] = pd.to_numeric(d[outcome], errors="coerce")
     d = d.dropna(subset=[outcome]).copy()
-
     if d.shape[0] < 20:
         result["summary_text"] = f"{analysis_name} / {model_name}: too few usable rows for repeated CV."
         return result
@@ -1980,9 +1959,12 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
         y_train = y[train_idx]
         y_test = y[test_idx]
 
-        pipe = make_prediction_pipeline(X_train, task="continuous")
-        pipe.fit(X_train, y_train)
-        pred_value = pipe.predict(X_test)
+        try:
+            pipe = fit_continuous_pipeline_nested(X_train, y_train)
+            pred_value = pipe.predict(X_test)
+        except Exception as e:
+            result["summary_text"] = f"{analysis_name} / {model_name}: nested continuous pipeline failed: {e}"
+            return result
 
         fold_metrics = compute_continuous_prediction_metrics(y_test, pred_value)
         fold_metrics.update({
@@ -1996,7 +1978,7 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
         })
         split_rows.append(fold_metrics)
 
-        fold_pred = pd.DataFrame({
+        pred_rows.append(pd.DataFrame({
             "PATNO": patnos[test_idx],
             "analysis": analysis_name,
             "outcome": outcome,
@@ -2006,12 +1988,10 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
             "fold_idx": int(fold_idx),
             "true_y": y_test,
             "pred_mean": pred_value,
-        })
-        pred_rows.append(fold_pred)
+        }))
 
     splitwise_df = pd.DataFrame(split_rows)
     pred_long_df = pd.concat(pred_rows, ignore_index=True)
-
     predictions_df = (
         pred_long_df
         .groupby(["PATNO", "analysis", "outcome", "outcome_type", "model_name", "true_y"], as_index=False)["pred_mean"]
@@ -2050,25 +2030,12 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
     lines.append(f"{analysis_name} / {model_name}")
     lines.append("-" * 70)
     lines.append(f"N patients: {summary_row['n_patients']}")
-    lines.append(f"CV: {summary_row['cv_folds']} folds x {summary_row['cv_repeats']} repeats")
+    lines.append(f"Outer CV: {summary_row['cv_folds']} folds x {summary_row['cv_repeats']} repeats")
+    lines.append(f"Nested tuning: RidgeCV over alpha grid {list(RIDGE_ALPHA_GRID)}")
     lines.append(f"Features: {list(X_df.columns)}")
     lines.append(f"Patient-aggregated RMSE: {summary_row['patient_agg_rmse']:.4f}")
     lines.append(f"Patient-aggregated MAE: {summary_row['patient_agg_mae']:.4f}")
     lines.append(f"Patient-aggregated R^2: {summary_row['patient_agg_r2']:.4f}")
-    lines.append(
-        f"Splitwise RMSE mean [95% interval]: "
-        f"{summary_row['rmse_split_mean']:.4f} "
-        f"[{summary_row['rmse_split_ci_lower']:.4f}, {summary_row['rmse_split_ci_upper']:.4f}]"
-        if pd.notna(summary_row["rmse_split_mean"]) else
-        "Splitwise RMSE mean [95% interval]: NA"
-    )
-    lines.append(
-        f"Splitwise R^2 mean [95% interval]: "
-        f"{summary_row['r2_split_mean']:.4f} "
-        f"[{summary_row['r2_split_ci_lower']:.4f}, {summary_row['r2_split_ci_upper']:.4f}]"
-        if pd.notna(summary_row["r2_split_mean"]) else
-        "Splitwise R^2 mean [95% interval]: NA"
-    )
 
     result["status"] = "completed"
     result["summary_row"] = summary_row
@@ -2081,7 +2048,7 @@ def run_repeated_continuous_prediction(df, outcome, feature_cols, analysis_name,
 def build_predictive_model_specs(df):
     specs = []
 
-    base_cols = get_clean_primary_baseline_cols(df, include_pcs=True)
+    base_cols = get_strong_primary_baseline_cols(df, include_pcs=True)
     base_cols = [c for c in base_cols if c in df.columns]
 
     if len(base_cols) > 0:
@@ -2098,40 +2065,6 @@ def build_predictive_model_specs(df):
             "feature_cols": list(dict.fromkeys(base_cols + ["Subtype"]))
         })
 
-    soft_cols = get_soft_subtype_feature_cols(df)
-
-    if len(soft_cols) > 0:
-        specs.append({
-            "model_name": "clinical_plus_soft_subtype",
-            "df": df.copy(),
-            "feature_cols": list(dict.fromkeys(base_cols + soft_cols))
-        })
-
-        df_soft_int, soft_int_cols = add_soft_subtype_interaction_features(
-            df=df,
-            base_feature_cols=base_cols,
-            soft_feature_cols=soft_cols
-        )
-
-        if len(soft_int_cols) > 0:
-            specs.append({
-                "model_name": "clinical_plus_soft_subtype_interactions",
-                "df": df_soft_int,
-                "feature_cols": list(dict.fromkeys(base_cols + soft_cols + soft_int_cols))
-            })
-
-    elif "Subtype" in df.columns:
-        df_hard_int, dummy_cols, hard_int_cols = add_hard_subtype_interaction_features(
-            df=df,
-            base_feature_cols=base_cols
-        )
-        if len(dummy_cols) > 0 and len(hard_int_cols) > 0:
-            specs.append({
-                "model_name": "clinical_plus_hard_subtype_interactions",
-                "df": df_hard_int,
-                "feature_cols": list(dict.fromkeys(base_cols + ["Subtype"] + dummy_cols + hard_int_cols))
-            })
-
     return specs
 
 
@@ -2146,6 +2079,8 @@ def compare_predictive_models(base_row, compare_row):
         "baseline_model": base_row["model_name"],
         "comparison_model": compare_row["model_name"],
         "n_patients": base_row["n_patients"],
+        "baseline_features": base_row["features_used"],
+        "comparison_features": compare_row["features_used"],
     }
 
     if base_row["outcome_type"] == "binary":
@@ -2154,26 +2089,49 @@ def compare_predictive_models(base_row, compare_row):
             "delta_patient_agg_average_precision": compare_row["patient_agg_average_precision"] - base_row["patient_agg_average_precision"],
             "delta_patient_agg_brier_improvement": base_row["patient_agg_brier_score"] - compare_row["patient_agg_brier_score"],
             "delta_patient_agg_log_loss_improvement": base_row["patient_agg_log_loss"] - compare_row["patient_agg_log_loss"],
-            "delta_split_mean_auroc": compare_row["auroc_split_mean"] - base_row["auroc_split_mean"],
-            "delta_split_mean_average_precision": compare_row["average_precision_split_mean"] - base_row["average_precision_split_mean"],
-            "delta_split_mean_brier_improvement": base_row["brier_score_split_mean"] - compare_row["brier_score_split_mean"],
-            "delta_split_mean_log_loss_improvement": base_row["log_loss_split_mean"] - compare_row["log_loss_split_mean"],
-            "baseline_features": base_row["features_used"],
-            "comparison_features": compare_row["features_used"],
+            "delta_patient_agg_calibration_slope": compare_row["patient_agg_calibration_slope"] - base_row["patient_agg_calibration_slope"],
         })
     else:
         out.update({
             "delta_patient_agg_r2": compare_row["patient_agg_r2"] - base_row["patient_agg_r2"],
             "delta_patient_agg_rmse_improvement": base_row["patient_agg_rmse"] - compare_row["patient_agg_rmse"],
             "delta_patient_agg_mae_improvement": base_row["patient_agg_mae"] - compare_row["patient_agg_mae"],
-            "delta_split_mean_r2": compare_row["r2_split_mean"] - base_row["r2_split_mean"],
-            "delta_split_mean_rmse_improvement": base_row["rmse_split_mean"] - compare_row["rmse_split_mean"],
-            "delta_split_mean_mae_improvement": base_row["mae_split_mean"] - compare_row["mae_split_mean"],
-            "baseline_features": base_row["features_used"],
-            "comparison_features": compare_row["features_used"],
         })
 
     return out
+
+
+def derive_medication_initiation_dataset(long_df, final_df):
+    if "PDMEDYN" not in long_df.columns:
+        return pd.DataFrame()
+
+    d = long_df[[c for c in ["PATNO", "time_years", "PDMEDYN"] if c in long_df.columns]].copy()
+    d["PDMEDYN"] = pd.to_numeric(d["PDMEDYN"], errors="coerce")
+    d = d.dropna(subset=["PATNO", "time_years", "PDMEDYN"]).copy()
+    if d.shape[0] == 0:
+        return pd.DataFrame()
+
+    baseline = d.sort_values(["PATNO", "time_years"]).drop_duplicates("PATNO", keep="first").copy()
+    baseline = baseline.rename(columns={"PDMEDYN": "PDMEDYN_BL_LONG"})
+
+    follow = d[d["time_years"] > 0].copy()
+    if follow.shape[0] == 0:
+        return pd.DataFrame()
+
+    any_follow = follow.groupby("PATNO")["PDMEDYN"].max().reset_index()
+    any_follow = any_follow.rename(columns={"PDMEDYN": "PDMEDYN_ANY_FOLLOWUP"})
+
+    med_df = baseline[["PATNO", "PDMEDYN_BL_LONG"]].merge(any_follow, on="PATNO", how="inner")
+    med_df = med_df[(med_df["PDMEDYN_BL_LONG"] == 0)].copy()
+    if med_df.shape[0] == 0:
+        return pd.DataFrame()
+
+    med_df["Medication_Initiation_AnyFollowup"] = (med_df["PDMEDYN_ANY_FOLLOWUP"] >= 1).astype(int)
+
+    merge_cols = ["PATNO", "Subtype"] + get_strong_primary_baseline_cols(final_df, include_pcs=True)
+    merge_cols = [c for c in list(dict.fromkeys(merge_cols)) if c in final_df.columns]
+    med_df = med_df.merge(final_df[merge_cols].drop_duplicates("PATNO"), on="PATNO", how="left")
+    return med_df
 
 
 def run_incremental_predictive_value_analysis(
@@ -2190,6 +2148,7 @@ def run_incremental_predictive_value_analysis(
         "splitwise_metrics_df": pd.DataFrame(),
         "predictions_df": pd.DataFrame(),
         "calibration_df": pd.DataFrame(),
+        "decision_curve_df": pd.DataFrame(),
         "summary_text": "",
     }
 
@@ -2205,88 +2164,89 @@ def run_incremental_predictive_value_analysis(
     splitwise_frames = []
     prediction_frames = []
     calibration_frames = []
+    decision_curve_frames = []
 
     outcome_jobs = []
 
-    # -----------------------------
-    # Binary outcome: fast progressor at year 2
-    # -----------------------------
     if "Fast_Progressor_Y2" in final_df.columns:
         outcome_jobs.append({
-            "analysis_name": "fast_progressor_y2",
+            "analysis_name": "fast_progressor_y2_primary",
             "outcome": "Fast_Progressor_Y2",
             "outcome_type": "binary",
+            "priority": "primary",
             "df": final_df.copy()
         })
 
-    # -----------------------------
-    # Continuous outcome: year-2 delta UPDRS3
-    # -----------------------------
-    if "Delta_UPDRS3" in final_df.columns:
-        outcome_jobs.append({
-            "analysis_name": "delta_updrs3_continuous",
-            "outcome": "Delta_UPDRS3",
-            "outcome_type": "continuous",
-            "df": final_df.copy()
-        })
-
-    # build slope dataset for longitudinal prediction
     slopes_df = patient_slopes(long_df, outcome="NP3TOT")
     if slopes_df.shape[0] > 0:
-        merge_cols = ["PATNO", "Subtype"] + get_clean_primary_baseline_cols(final_df, include_pcs=True) + get_soft_subtype_feature_cols(final_df)
+        merge_cols = ["PATNO", "Subtype"] + get_strong_primary_baseline_cols(final_df, include_pcs=True)
         merge_cols = [c for c in list(dict.fromkeys(merge_cols)) if c in final_df.columns]
+        slopes_df = slopes_df.merge(final_df[merge_cols].drop_duplicates("PATNO"), on="PATNO", how="left")
 
-        slopes_df = slopes_df.merge(
-            final_df[merge_cols].drop_duplicates("PATNO"),
-            on="PATNO",
-            how="left"
-        )
-
-        # Binary outcome: rapid slope progressor
         slopes_binary = slopes_df.copy()
         slopes_binary["rapid_progressor_slope"] = np.where(
             slopes_binary["annual_slope"].notna(),
             (slopes_binary["annual_slope"] >= RAPID_PROGRESSOR_THRESHOLD).astype(int),
             np.nan
         )
-
         outcome_jobs.append({
-            "analysis_name": "rapid_progressor_slope",
+            "analysis_name": "rapid_progressor_slope_primary",
             "outcome": "rapid_progressor_slope",
             "outcome_type": "binary",
+            "priority": "primary",
             "df": slopes_binary
         })
 
-        # Continuous outcome: annual slope itself
+        if RUN_CONTINUOUS_PREDICTION_SECONDARY:
+            outcome_jobs.append({
+                "analysis_name": "annual_slope_secondary",
+                "outcome": "annual_slope",
+                "outcome_type": "continuous",
+                "priority": "secondary",
+                "df": slopes_df.copy()
+            })
+
+    med_df = derive_medication_initiation_dataset(long_df, final_df)
+    if med_df.shape[0] > 0 and med_df["Medication_Initiation_AnyFollowup"].nunique() >= 2:
         outcome_jobs.append({
-            "analysis_name": "annual_slope_continuous",
-            "outcome": "annual_slope",
+            "analysis_name": "medication_initiation_primary",
+            "outcome": "Medication_Initiation_AnyFollowup",
+            "outcome_type": "binary",
+            "priority": "primary",
+            "df": med_df
+        })
+
+    if RUN_CONTINUOUS_PREDICTION_SECONDARY and "Delta_UPDRS3" in final_df.columns:
+        outcome_jobs.append({
+            "analysis_name": "delta_updrs3_secondary",
+            "outcome": "Delta_UPDRS3",
             "outcome_type": "continuous",
-            "df": slopes_df.copy()
+            "priority": "secondary",
+            "df": final_df.copy()
         })
 
     lines = []
     lines.append(f"INCREMENTAL PREDICTIVE VALUE ANALYSIS: {label}")
     lines.append("=" * 90)
     lines.append("")
-    lines.append("This section compares:")
-    lines.append("1. clinical_only")
-    lines.append("2. clinical_plus_hard_subtype")
-    lines.append("3. clinical_plus_soft_subtype")
-    lines.append("4. clinical_plus_soft_subtype_interactions (when available)")
-    lines.append("")
-    lines.append("It also includes continuous / longitudinal outcomes and repeated CV intervals.")
+    lines.append("Primary predictive framing in this updated Step 4:")
+    lines.append("1. Full cohort is the main analysis.")
+    lines.append("2. High-confidence subset is sensitivity only.")
+    lines.append("3. Only two model families are compared: clinical_only vs clinical_plus_hard_subtype.")
+    lines.append("4. Binary / clinically meaningful outcomes are emphasized first.")
+    lines.append("5. Repeated outer CV is paired with nested tuning, calibration summaries, and decision-curve outputs.")
     lines.append("")
 
     for job in outcome_jobs:
         analysis_name = job["analysis_name"]
         outcome = job["outcome"]
         outcome_type = job["outcome_type"]
+        priority = job["priority"]
         job_df = job["df"].copy()
 
         model_specs = build_predictive_model_specs(job_df)
 
-        lines.append(f"OUTCOME: {analysis_name} ({outcome_type})")
+        lines.append(f"OUTCOME: {analysis_name} ({outcome_type}; {priority})")
         lines.append("-" * 90)
 
         completed_rows_for_comparison = {}
@@ -2323,37 +2283,31 @@ def run_incremental_predictive_value_analysis(
 
                 if outcome_type == "binary":
                     calibration_frames.append(run_res["calibration_df"])
+                    decision_curve_frames.append(run_res["decision_curve_df"])
 
                 completed_rows_for_comparison[model_name] = run_res["summary_row"]
 
         base_row = completed_rows_for_comparison.get("clinical_only")
-        for compare_name in [
-            "clinical_plus_hard_subtype",
-            "clinical_plus_soft_subtype",
-            "clinical_plus_soft_subtype_interactions",
-            "clinical_plus_hard_subtype_interactions",
-        ]:
-            if compare_name in completed_rows_for_comparison and base_row is not None:
-                comp_row = compare_predictive_models(base_row, completed_rows_for_comparison[compare_name])
-                if comp_row is not None:
-                    comparison_rows.append(comp_row)
-
-                    if outcome_type == "binary":
-                        lines.append(
-                            f"Comparison vs clinical_only -> {compare_name}: "
-                            f"delta patient-agg AUROC = {comp_row['delta_patient_agg_auroc']:.4f}, "
-                            f"delta patient-agg average precision = {comp_row['delta_patient_agg_average_precision']:.4f}, "
-                            f"Brier improvement = {comp_row['delta_patient_agg_brier_improvement']:.4f}, "
-                            f"log-loss improvement = {comp_row['delta_patient_agg_log_loss_improvement']:.4f}"
-                        )
-                    else:
-                        lines.append(
-                            f"Comparison vs clinical_only -> {compare_name}: "
-                            f"delta patient-agg R^2 = {comp_row['delta_patient_agg_r2']:.4f}, "
-                            f"RMSE improvement = {comp_row['delta_patient_agg_rmse_improvement']:.4f}, "
-                            f"MAE improvement = {comp_row['delta_patient_agg_mae_improvement']:.4f}"
-                        )
-
+        comp_row = completed_rows_for_comparison.get("clinical_plus_hard_subtype")
+        if base_row is not None and comp_row is not None:
+            comp = compare_predictive_models(base_row, comp_row)
+            if comp is not None:
+                comparison_rows.append(comp)
+                if outcome_type == "binary":
+                    lines.append(
+                        f"Hard subtype vs clinical_only: "
+                        f"delta AUROC = {comp['delta_patient_agg_auroc']:.4f}, "
+                        f"delta AP = {comp['delta_patient_agg_average_precision']:.4f}, "
+                        f"Brier improvement = {comp['delta_patient_agg_brier_improvement']:.4f}, "
+                        f"delta calibration slope = {comp['delta_patient_agg_calibration_slope']:.4f}"
+                    )
+                else:
+                    lines.append(
+                        f"Hard subtype vs clinical_only: "
+                        f"delta R^2 = {comp['delta_patient_agg_r2']:.4f}, "
+                        f"RMSE improvement = {comp['delta_patient_agg_rmse_improvement']:.4f}, "
+                        f"MAE improvement = {comp['delta_patient_agg_mae_improvement']:.4f}"
+                    )
         lines.append("")
 
     metrics_df = pd.DataFrame(metric_rows)
@@ -2361,12 +2315,14 @@ def run_incremental_predictive_value_analysis(
     splitwise_metrics_df = pd.concat(splitwise_frames, ignore_index=True) if len(splitwise_frames) > 0 else pd.DataFrame()
     predictions_df = pd.concat(prediction_frames, ignore_index=True) if len(prediction_frames) > 0 else pd.DataFrame()
     calibration_df = pd.concat(calibration_frames, ignore_index=True) if len(calibration_frames) > 0 else pd.DataFrame()
+    decision_curve_df = pd.concat(decision_curve_frames, ignore_index=True) if len(decision_curve_frames) > 0 else pd.DataFrame()
 
     result["metrics_df"] = metrics_df
     result["comparison_df"] = comparison_df
     result["splitwise_metrics_df"] = splitwise_metrics_df
     result["predictions_df"] = predictions_df
     result["calibration_df"] = calibration_df
+    result["decision_curve_df"] = decision_curve_df
     result["summary_text"] = "\n".join(lines)
 
     return result
@@ -2403,6 +2359,12 @@ def write_incremental_prediction_results(result, out_prefix):
     if isinstance(result.get("calibration_df"), pd.DataFrame) and result["calibration_df"].shape[0] > 0:
         result["calibration_df"].to_csv(
             os.path.join(OUT_DIR, f"{out_prefix}_incremental_prediction_calibration.csv"),
+            index=False
+        )
+
+    if isinstance(result.get("decision_curve_df"), pd.DataFrame) and result["decision_curve_df"].shape[0] > 0:
+        result["decision_curve_df"].to_csv(
+            os.path.join(OUT_DIR, f"{out_prefix}_incremental_prediction_decision_curve.csv"),
             index=False
         )
 
@@ -2951,13 +2913,15 @@ results_all = run_analysis_set(
     status_df=status_df
 )
 
-results_high = run_analysis_set(
-    label="high_confidence_only",
-    subtype_df=sub_high,
-    step2_final_df=step2_final,
-    step2_long_df=step2_long,
-    status_df=status_df
-)
+results_high = None
+if RUN_HIGHCONF_SENSITIVITY:
+    results_high = run_analysis_set(
+        label="high_confidence_only",
+        subtype_df=sub_high,
+        step2_final_df=step2_final,
+        step2_long_df=step2_long,
+        status_df=status_df
+    )
 
 # ============================================================
 # 6. RUN ANCESTRY-SENSITIVE VALIDATION
@@ -2971,13 +2935,15 @@ ancestry_all = run_ancestry_sensitivity_analysis(
     status_df=status_df
 )
 
-ancestry_high = run_ancestry_sensitivity_analysis(
-    label="high_confidence_only",
-    subtype_df=sub_high,
-    step2_final_df=step2_final,
-    step2_long_df=step2_long,
-    status_df=status_df
-)
+ancestry_high = None
+if RUN_HIGHCONF_SENSITIVITY:
+    ancestry_high = run_ancestry_sensitivity_analysis(
+        label="high_confidence_only",
+        subtype_df=sub_high,
+        step2_final_df=step2_final,
+        step2_long_df=step2_long,
+        status_df=status_df
+    )
 
 # ============================================================
 # 7. RUN EXTENDED ANCESTRY DIAGNOSTICS
@@ -2992,14 +2958,16 @@ extended_ancestry_all = run_extended_ancestry_diagnostics(
     feature_df=feature_df
 )
 
-extended_ancestry_high = run_extended_ancestry_diagnostics(
-    label="high_confidence_only",
-    subtype_df=sub_high,
-    step2_final_df=step2_final,
-    step2_long_df=step2_long,
-    status_df=status_df,
-    feature_df=feature_df
-)
+extended_ancestry_high = None
+if RUN_HIGHCONF_SENSITIVITY:
+    extended_ancestry_high = run_extended_ancestry_diagnostics(
+        label="high_confidence_only",
+        subtype_df=sub_high,
+        step2_final_df=step2_final,
+        step2_long_df=step2_long,
+        status_df=status_df,
+        feature_df=feature_df
+    )
 
 # ============================================================
 # 8. RUN STRONGER INCREMENTAL PREDICTIVE VALUE ANALYSIS
@@ -3013,33 +2981,43 @@ incremental_all = run_incremental_predictive_value_analysis(
     status_df=status_df
 )
 
-incremental_high = run_incremental_predictive_value_analysis(
-    label="high_confidence_only",
-    subtype_df=sub_high,
-    step2_final_df=step2_final,
-    step2_long_df=step2_long,
-    status_df=status_df
-)
+incremental_high = None
+if RUN_HIGHCONF_SENSITIVITY:
+    incremental_high = run_incremental_predictive_value_analysis(
+        label="high_confidence_only",
+        subtype_df=sub_high,
+        step2_final_df=step2_final,
+        step2_long_df=step2_long,
+        status_df=status_df
+    )
 
 # ============================================================
 # 9. WRITE OUTPUTS
 # ============================================================
 
 write_results_set(results_all, "step4_all")
-write_results_set(results_high, "step4_highconf")
+if results_high is not None:
+    write_results_set(results_high, "step4_highconf")
 
 write_ancestry_results(ancestry_all, "step4_all")
-write_ancestry_results(ancestry_high, "step4_highconf")
+if ancestry_high is not None:
+    write_ancestry_results(ancestry_high, "step4_highconf")
 
 write_extended_ancestry_diagnostics(extended_ancestry_all, "step4_all")
-write_extended_ancestry_diagnostics(extended_ancestry_high, "step4_highconf")
+if extended_ancestry_high is not None:
+    write_extended_ancestry_diagnostics(extended_ancestry_high, "step4_highconf")
 
 write_incremental_prediction_results(incremental_all, "step4_all")
-write_incremental_prediction_results(incremental_high, "step4_highconf")
+if incremental_high is not None:
+    write_incremental_prediction_results(incremental_high, "step4_highconf")
 
 comparison_rows = []
 
-for tag, res in [("all_patients", results_all), ("high_confidence_only", results_high)]:
+result_sets_for_summary = [("all_patients", results_all)]
+if results_high is not None:
+    result_sets_for_summary.append(("high_confidence_only", results_high))
+
+for tag, res in result_sets_for_summary:
     row = {
         "analysis_set": tag,
         "n_subtype_patients": res["summary"]["n_subtype_patients"],
@@ -3069,7 +3047,11 @@ comparison_df = pd.DataFrame(comparison_rows)
 comparison_df.to_csv(os.path.join(OUT_DIR, "step4_all_vs_highconf_comparison.csv"), index=False)
 
 ancestry_summary_rows = []
-for tag, anc in [("all_patients", ancestry_all), ("high_confidence_only", ancestry_high)]:
+ancestry_sets_for_summary = [("all_patients", ancestry_all)]
+if ancestry_high is not None:
+    ancestry_sets_for_summary.append(("high_confidence_only", ancestry_high))
+
+for tag, anc in ancestry_sets_for_summary:
     ancestry_summary_rows.append({
         "analysis_set": tag,
         "pc_status": anc["pc_status"],
@@ -3080,7 +3062,11 @@ ancestry_summary_df = pd.DataFrame(ancestry_summary_rows)
 ancestry_summary_df.to_csv(os.path.join(OUT_DIR, "step4_ancestry_sensitivity_overview.csv"), index=False)
 
 extended_rows = []
-for tag, ext in [("all_patients", extended_ancestry_all), ("high_confidence_only", extended_ancestry_high)]:
+extended_sets_for_summary = [("all_patients", extended_ancestry_all)]
+if extended_ancestry_high is not None:
+    extended_sets_for_summary.append(("high_confidence_only", extended_ancestry_high))
+
+for tag, ext in extended_sets_for_summary:
     pc_metrics = ext.get("subtype_from_pcs", {}).get("metrics_df", pd.DataFrame())
     main_group_info = ext.get("main_group_info", {})
     recluster_metrics = ext.get("restricted_reclustering", {}).get("metrics_df", pd.DataFrame())
@@ -3111,7 +3097,11 @@ extended_overview_df.to_csv(os.path.join(OUT_DIR, "step4_extended_ancestry_overv
 
 incremental_overview_rows = []
 
-for tag, inc in [("all_patients", incremental_all), ("high_confidence_only", incremental_high)]:
+incremental_sets_for_summary = [("all_patients", incremental_all)]
+if incremental_high is not None:
+    incremental_sets_for_summary.append(("high_confidence_only", incremental_high))
+
+for tag, inc in incremental_sets_for_summary:
     comp = inc.get("comparison_df", pd.DataFrame())
 
     if isinstance(comp, pd.DataFrame) and comp.shape[0] > 0:

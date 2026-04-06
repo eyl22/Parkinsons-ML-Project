@@ -1,0 +1,81 @@
+STEP 7 CLINICAL-UTILITY ANALYSIS: all_patients_pd_only
+==========================================================================================
+N patients in merged analysis frame: 440
+Subtype counts: {0: 182, 1: 116, 2: 142}
+Primary endpoint rows available: 339
+Secondary continuous endpoint rows available: 339
+Baseline feature set: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Subtype probability columns used (reference dropped): ['GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1']
+
+all_patients_pd_only_primary / clinical_only
+----------------------------------------------------------------------
+N patients: 339
+N events: 184
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated AUROC: 0.5768
+Patient-aggregated average precision: 0.6133
+Patient-aggregated Brier score: 0.2492
+Patient-aggregated log loss: 0.6926
+Patient-aggregated calibration slope: 0.4984
+
+all_patients_pd_only_primary / clinical_plus_hard_subtype
+----------------------------------------------------------------------
+N patients: 339
+N events: 184
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated AUROC: 0.5871
+Patient-aggregated average precision: 0.6301
+Patient-aggregated Brier score: 0.2487
+Patient-aggregated log loss: 0.6925
+Patient-aggregated calibration slope: 0.4969
+
+all_patients_pd_only_primary / clinical_plus_subtype_probabilities
+----------------------------------------------------------------------
+N patients: 339
+N events: 184
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1']
+Patient-aggregated AUROC: 0.5809
+Patient-aggregated average precision: 0.6216
+Patient-aggregated Brier score: 0.2495
+Patient-aggregated log loss: 0.6940
+Patient-aggregated calibration slope: 0.4765
+
+all_patients_pd_only_secondary / clinical_only
+----------------------------------------------------------------------
+N patients: 339
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated RMSE: 9.2079
+Patient-aggregated MAE: 7.2503
+Patient-aggregated R^2: 0.0344
+
+all_patients_pd_only_secondary / clinical_plus_hard_subtype
+----------------------------------------------------------------------
+N patients: 339
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated RMSE: 9.1703
+Patient-aggregated MAE: 7.2213
+Patient-aggregated R^2: 0.0423
+
+all_patients_pd_only_secondary / clinical_plus_subtype_probabilities
+----------------------------------------------------------------------
+N patients: 339
+Outer CV: 5 folds x 5 repeats
+Features: ['Age_BL', 'Sex', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'Disease_Duration_Years', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1']
+Patient-aggregated RMSE: 9.2383
+Patient-aggregated MAE: 7.2682
+Patient-aggregated R^2: 0.0280
+
+MODEL COMPARISON VS CLINICAL_ONLY
+------------------------------------------------------------------------------------------
+                         analysis             outcome outcome_type baseline_model                     comparison_model  ...  delta_patient_agg_log_loss_improvement delta_patient_agg_calibration_slope delta_patient_agg_r2  delta_patient_agg_rmse_improvement  delta_patient_agg_mae_improvement
+0    all_patients_pd_only_primary  Fast_Progressor_Y2       binary  clinical_only           clinical_plus_hard_subtype  ...                                0.000169                           -0.001495                  NaN                                 NaN                                NaN
+1    all_patients_pd_only_primary  Fast_Progressor_Y2       binary  clinical_only  clinical_plus_subtype_probabilities  ...                               -0.001372                           -0.021934                  NaN                                 NaN                                NaN
+2  all_patients_pd_only_secondary        Delta_UPDRS3   continuous  clinical_only           clinical_plus_hard_subtype  ...                                     NaN                                 NaN             0.007870                            0.037601                           0.028977
+3  all_patients_pd_only_secondary        Delta_UPDRS3   continuous  clinical_only  clinical_plus_subtype_probabilities  ...                                     NaN                                 NaN            -0.006391                           -0.030424                          -0.017927
+
+[4 rows x 16 columns]

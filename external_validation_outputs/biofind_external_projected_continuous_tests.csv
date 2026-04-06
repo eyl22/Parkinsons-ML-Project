@@ -1,0 +1,17 @@
+Subset,Outcome,Test,N,Num_Subtypes,Statistic,P_Value
+all_patients,NUPDRS3_Motor_Total,Kruskal_Wallis,205,2,0.021214414565492525,0.8841963609709245
+all_patients,NUPDRS3_Tremor_Total,Kruskal_Wallis,205,2,0.16640834144735228,0.6833237563600303
+all_patients,NUPDRS3_PIGD_Total,Kruskal_Wallis,205,2,0.09045752911718064,0.7635963059589888
+all_patients,NUPDRS3_NHY,Kruskal_Wallis,205,2,0.012208994930044403,0.9120173536340779
+all_patients,MOCA_Total,Kruskal_Wallis,204,2,0.11713257470642194,0.7321654950189528
+all_patients,Schwab_England_ADL,Kruskal_Wallis,118,2,2.4831555242893306,0.11507117940239192
+all_patients,PDFEAT_Symptom_Duration_Years,Kruskal_Wallis,118,2,2.0177707830450906,0.15546723415767263
+all_patients,PDFEAT_Diagnosis_Duration_Years,Kruskal_Wallis,118,2,2.2304704419058226,0.13531264256015849
+high_confidence_only,NUPDRS3_Motor_Total,Kruskal_Wallis,184,2,1.5566679446866358,0.2121537649093241
+high_confidence_only,NUPDRS3_Tremor_Total,Kruskal_Wallis,184,2,2.836255592756771,0.09215874272109638
+high_confidence_only,NUPDRS3_PIGD_Total,Kruskal_Wallis,184,2,0.9032009698077961,0.34192486107537484
+high_confidence_only,NUPDRS3_NHY,Kruskal_Wallis,184,2,0.7025780624692496,0.40191878149443994
+high_confidence_only,MOCA_Total,Kruskal_Wallis,183,2,0.011143570875419954,0.9159289925478948
+high_confidence_only,Schwab_England_ADL,Kruskal_Wallis,104,2,1.2166293230212615,0.27002316445680824
+high_confidence_only,PDFEAT_Symptom_Duration_Years,Kruskal_Wallis,104,2,2.4337763906973593,0.11874652186202424
+high_confidence_only,PDFEAT_Diagnosis_Duration_Years,Kruskal_Wallis,104,2,4.2258742878383,0.039812103529224284

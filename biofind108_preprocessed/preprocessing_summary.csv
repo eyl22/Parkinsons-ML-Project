@@ -1,0 +1,8 @@
+metric,value
+n_biofind_samples,205
+n_total_bim_snps_with_positions,989191
+n_mapped_snps,5301
+n_target_genes_requested,141
+n_target_genes_found_in_gtf,129
+n_target_genes_with_mapped_snps,129
+n_target_pathways,85

@@ -1,0 +1,18 @@
+UPGRADED STEP 5: REPRODUCIBILITY ANCHOR SUMMARY
+==========================================================
+
+This script anchors Step 5 to the uploaded Step 3 subtype labels, rather than only comparing unsupervised reruns to themselves.
+
+Full-data comparisons against the reported Step 3 labels:
+- tSNE_rediscovery: ARI=1.0000, accuracy=1.0000, mean subtype-signature corr=1.0000, flattened signature corr=1.0000.
+- PCA_anchor: ARI=0.3145, accuracy=0.6562, mean subtype-signature corr=0.5700, flattened signature corr=0.3452.
+
+Subsampling-based central reproducibility metrics:
+- tSNE_rediscovery: mean pairwise ARI=0.3336, mean run ARI to reference=0.3931, mean reference-label support=0.3512, core-patient fraction=0.0000.
+- PCA_anchor: mean pairwise ARI=0.7023, mean run ARI to reference=0.3710, mean reference-label support=0.6663, core-patient fraction=0.6385.
+
+Recommended paper framing: use PCA_anchor as the formal reproducibility anchor and keep the other track as the discovery / comparison view.
+
+Downstream use:
+- Use the core-patient file for stricter high-confidence analyses.
+- Keep the original Step 3 labels as the reported system unless you intentionally decide to redefine subtype labels and rerun downstream analyses.

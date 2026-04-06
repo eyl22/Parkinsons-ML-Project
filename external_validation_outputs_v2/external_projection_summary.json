@@ -1,0 +1,150 @@
+{
+  "training_subtype_file_used": "D:\\My code in VS\\Parkinsons-ML-Project\\step3_patient_subtypes_with_confidence.csv",
+  "train_on_high_confidence_only": false,
+  "statsmodels_available": true,
+  "n_training_patients": 733,
+  "n_external_patients_final": 205,
+  "subtype_counts_external": {
+    "0": 94,
+    "2": 111
+  },
+  "mean_external_max_prob": 0.9473697464500921,
+  "median_external_max_prob": 0.9997610248078379,
+  "high_confidence_fraction_external": 0.8975609756097561,
+  "classifier_centroid_agreement_external": 0.4585365853658537,
+  "external_outcome_analysis": {
+    "continuous_outcomes_analyzed": [
+      "NUPDRS3_Motor_Total",
+      "NUPDRS3_Tremor_Total",
+      "NUPDRS3_PIGD_Total",
+      "NUPDRS3_NHY",
+      "MOCA_Total",
+      "Schwab_England_ADL",
+      "PDFEAT_Symptom_Duration_Years",
+      "PDFEAT_Diagnosis_Duration_Years"
+    ],
+    "binary_outcomes_analyzed": [
+      "PDMEDUSE_Any",
+      "PDMEDUSE_Levodopa",
+      "PDMEDUSE_DopamineAgonist",
+      "PDMEDUSE_Amantadine",
+      "PDMEDUSE_MAO_B_Inhibitor",
+      "PDMEDUSE_Other",
+      "PDFEAT_Tremor_Onset",
+      "PDFEAT_Rigidity_Onset",
+      "PDFEAT_Bradykinesia_Onset",
+      "PDFEAT_PosturalInstability_Onset",
+      "PDFEAT_OtherSymptoms_Onset"
+    ],
+    "analysis_subsets": {
+      "all_patients": 205,
+      "high_confidence_only": 184
+    },
+    "num_continuous_tests": 16,
+    "num_binary_tests": 12,
+    "num_adjusted_continuous_models": 16,
+    "num_adjusted_binary_models": 12,
+    "num_baseline_plus_subtype_continuous_models": 16,
+    "num_baseline_plus_subtype_binary_models": 12,
+    "num_fdr_significant_continuous_tests": 0,
+    "num_fdr_significant_binary_tests": 0,
+    "num_fdr_significant_baseline_plus_subtype_continuous_models": 0,
+    "num_fdr_significant_baseline_plus_subtype_binary_models": 1
+  },
+  "external_step3like_rediscovery": {
+    "ran": true,
+    "n_external_patients_used": 205,
+    "n_external_features_after_cleaning": 71,
+    "tsne_tuning_file": "D:\\My code in VS\\Parkinsons-ML-Project\\external_validation_outputs_v2\\biofind_step3like_tsne_tuning_summary.csv",
+    "k_comparison_file": "D:\\My code in VS\\Parkinsons-ML-Project\\external_validation_outputs_v2\\biofind_step3like_k3_k4_model_comparison.csv",
+    "chosen_tsne_components": 3,
+    "chosen_perplexity_requested": 50.0,
+    "chosen_perplexity_used": 50.0,
+    "chosen_k": 3,
+    "best_tsne_row_by_kl": {
+      "n_components": 2.0,
+      "perplexity_requested": 50.0,
+      "perplexity_used": 50.0,
+      "kl_divergence": 0.5265358686447144,
+      "effective_learning_rate": 50.0
+    },
+    "comparison_row_for_chosen_k": {
+      "k": 3,
+      "TSNE_n_components": 3,
+      "TSNE_perplexity_requested": 50.0,
+      "TSNE_perplexity_used": 50.0,
+      "TSNE_KL_Divergence": 0.7359252572059631,
+      "KMeans_Silhouette": 0.26539644598960876,
+      "KMeans_Min_Cluster_Size": 55,
+      "KMeans_Max_Cluster_Size": 78,
+      "KMeans_Cluster_Sizes_Sorted": "[78, 72, 55]",
+      "GMM_Hard_Silhouette": 0.25142142176628113,
+      "GMM_Hard_Cluster_Sizes_Sorted": "[89, 59, 57]",
+      "GMM_Mean_Max_Prob": 0.8865931034088135,
+      "GMM_Median_Max_Prob": 0.9449047446250916,
+      "High_Confidence_Count": 158,
+      "High_Confidence_Fraction": 0.7707317073170732,
+      "Borderline_Count": 10,
+      "Borderline_Fraction": 0.04878048780487805,
+      "GMM_to_KMeans_Mapping_Score": 98.72198486328125,
+      "Signature_Mapping_Total_Score": -0.00973834535329398,
+      "Matched_Mean_Pearson": -0.0030207916805794674,
+      "Matched_Mean_Cosine": -0.0034714385549498524
+    },
+    "projection_vs_unsupervised": {
+      "n": 205,
+      "agreement": 0.3463414634146341,
+      "num_labels_a": 3,
+      "num_labels_b": 2,
+      "adjusted_rand_index": 0.00017696322763373506,
+      "normalized_mutual_information": 0.006342132938764186
+    },
+    "projection_vs_unsupervised_high_confidence": {
+      "n": 141,
+      "agreement": 0.36879432624113473,
+      "num_labels_a": 3,
+      "num_labels_b": 2,
+      "adjusted_rand_index": 0.03150497998288176,
+      "normalized_mutual_information": 0.03293727689418239
+    },
+    "outcome_analysis": {
+      "continuous_outcomes_analyzed": [
+        "NUPDRS3_Motor_Total",
+        "NUPDRS3_Tremor_Total",
+        "NUPDRS3_PIGD_Total",
+        "NUPDRS3_NHY",
+        "MOCA_Total",
+        "Schwab_England_ADL",
+        "PDFEAT_Symptom_Duration_Years",
+        "PDFEAT_Diagnosis_Duration_Years"
+      ],
+      "binary_outcomes_analyzed": [
+        "PDMEDUSE_Any",
+        "PDMEDUSE_Levodopa",
+        "PDMEDUSE_DopamineAgonist",
+        "PDMEDUSE_Amantadine",
+        "PDMEDUSE_MAO_B_Inhibitor",
+        "PDMEDUSE_Other",
+        "PDFEAT_Tremor_Onset",
+        "PDFEAT_Rigidity_Onset",
+        "PDFEAT_Bradykinesia_Onset",
+        "PDFEAT_PosturalInstability_Onset",
+        "PDFEAT_OtherSymptoms_Onset"
+      ],
+      "analysis_subsets": {
+        "all_patients": 205,
+        "high_confidence_only": 158
+      },
+      "num_continuous_tests": 16,
+      "num_binary_tests": 12,
+      "num_adjusted_continuous_models": 16,
+      "num_adjusted_binary_models": 12,
+      "num_baseline_plus_subtype_continuous_models": 16,
+      "num_baseline_plus_subtype_binary_models": 12,
+      "num_fdr_significant_continuous_tests": 2,
+      "num_fdr_significant_binary_tests": 0,
+      "num_fdr_significant_baseline_plus_subtype_continuous_models": 1,
+      "num_fdr_significant_baseline_plus_subtype_binary_models": 0
+    }
+  }
+}

@@ -5,40 +5,48 @@ Subtype-file patients: 440
 Patients in baseline final dataset: 440
 Patients in longitudinal motor dataset: 374
 Subtype counts:
-{0: 92, 1: 106, 2: 124, 3: 118}
+{0: 182, 1: 116, 2: 142}
 
 PC columns found: ['Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Genetic_PRS_PC4', 'Genetic_PRS_PC5', 'Genetic_PRS_PC6', 'Genetic_PRS_PC7', 'Genetic_PRS_PC8', 'Genetic_PRS_PC9', 'Genetic_PRS_PC10']
 Number of PC columns found: 10
 
 MOTOR BASELINE RESULTS
-     outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
-0  UPDRS3_BL           404  0.737683  0.702358        0.79195         391       20.954545           88       21.708333           96       20.284483          116       21.346154          104
+     outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0  UPDRS3_BL           404  0.393477  0.491664       0.909047         371       21.171779          163       21.709091          110       20.320611          131
 
 NON-MOTOR BASELINE RESULTS
-Empty DataFrame
-Columns: []
-Index: []
+               outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0              MoCA_BL           436  0.047733  0.077853       0.102314         391       26.910615          179       27.495652          115       26.908451          142
+1         SCOPA_AUT_BL           404  0.499080  0.328318       0.261124         391       14.423313          163       12.845455          110       13.106870          131
+2           Epworth_BL           403  0.313604  0.567186       0.502953         391        5.759259          162        5.454545          110        5.931298          131
+3               RBD_BL           404  0.233607  0.234067       0.253841         391        0.546012          163        0.645455          110        0.610687          131
+4               GDS_BL           404  0.373288  0.427349       0.371965         391        5.355828          163        5.254545          110        5.137405          131
+5             UPSIT_BL             0       NaN       NaN            NaN           0             NaN            0             NaN            0             NaN            0
+6  FreezingPastWeek_BL           257  0.453121  0.352541       0.170586         253        0.447619          105        0.333333           66        0.534884           86
+7     FallsPastWeek_BL           257  0.539771  0.749335       0.837030         253        0.142857          105        0.090909           66        0.116279           86
+8   FreezingPast12M_BL           257  0.635809  0.562997       0.385811         253        0.552381          105        0.424242           66        0.569767           86
+9      FallsPast12M_BL           257  0.057512  0.143705       0.250592         253        0.400000          105        0.257576           66        0.453488           86
 
 YEAR 2 DELTA RESULTS
-        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
-0  Delta_UPDRS3           339  0.070499  0.054231       0.042281         334        6.890411           73        4.493827           81        3.941176          102        7.048193           83
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0  Delta_UPDRS3           339  0.151567  0.090282        0.12829         328        5.955556          135        6.693182           88        3.974138          116
 
 ANNUAL SLOPE RESULTS
-        outcome  n_nonmissing     kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2  mean_subtype_3  n_subtype_3
-0  annual_slope           374  0.38229  0.246785       0.250965         368        1.659299           82        2.296562           88        1.847213          113        2.170644           91
+        outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0  annual_slope           374  0.469317  0.371679       0.347821         360         2.19993          148        1.839652           99        1.863847          127
 
 RAPID PROGRESSOR (YEAR 2) OMNIBUS P
-0.03993852963505061
+0.19728268251817593
 Rates by subtype:
-{0: 0.6301369863013698, 1: 0.4691358024691358, 2: 0.47058823529411764, 3: 0.6265060240963856}
+{0: 0.5407407407407407, 1: 0.625, 2: 0.4827586206896552}
 
 RAPID PROGRESSOR (ANNUAL SLOPE) OMNIBUS P
-0.10288784696081868
+0.2894179569243531
 Rates by subtype:
-{0: 0.18292682926829268, 1: 0.25, 2: 0.22123893805309736, 3: 0.32967032967032966}
+{0: 0.2972972972972973, 1: 0.20202020202020202, 2: 0.2204724409448819}
 
 MIXED MODEL INTERACTION P
-0.09660542179555162
+0.3599732294421675
 Mixed model version: random_slope_full
-Mixed model rows: 5776
-Mixed model patients: 368
+Mixed model rows: 5685
+Mixed model patients: 360

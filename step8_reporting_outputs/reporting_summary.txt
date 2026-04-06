@@ -1,0 +1,46 @@
+STEP 8 REPORTING / TRANSPARENCY PACK SUMMARY
+========================================================================================
+
+This reporting step is downstream of the frozen analysis. It does not reassign
+subtypes or modify model outputs. It documents analytic cohort construction,
+missingness, exact denominators, multiplicity handling, and reporting standards.
+
+DISCOVERY ANALYTIC FLOW
+----------------------------------------------------------------------------------------
+1. PD-only discovery patients after Participant_Status restriction: N = 440 (Analytic cohort construction; not protocol screening)
+2. With merged Step 2 baseline/final dataset: N = 440 (Subtype labels + Step 2 clinical utility dataset)
+3. With baseline UPDRS III available: N = 404 (Unadjusted baseline motor availability)
+4. With baseline and Year 2 motor outcome available: N = 339 (Year-2 delta / Fast_Progressor_Y2 candidate cohort)
+5. With longitudinal follow-up meeting Step 4 rule: N = 374 (>=2 visits and >= 1.5 years follow-up)
+6. High-confidence subtype sensitivity subset: N = 306 (GMM-based high-confidence labels only)
+
+KEY DENOMINATOR SNAPSHOT
+----------------------------------------------------------------------------------------
+[all_patients]
+  - baseline_updrs3_adjusted: eligible 371 / start 440
+  - baseline_MoCA_BL_adjusted: eligible 371 / start 440
+  - baseline_SCOPA_AUT_BL_adjusted: eligible 371 / start 440
+  - baseline_Epworth_BL_adjusted: eligible 371 / start 440
+  - baseline_RBD_BL_adjusted: eligible 371 / start 440
+  - baseline_GDS_BL_adjusted: eligible 371 / start 440
+  - baseline_UPSIT_BL_adjusted: eligible 0 / start 440
+  - baseline_FreezingPastWeek_BL_adjusted: eligible 250 / start 440
+[high_confidence_only]
+  - baseline_updrs3_adjusted: eligible 257 / start 306
+  - baseline_MoCA_BL_adjusted: eligible 257 / start 306
+  - baseline_SCOPA_AUT_BL_adjusted: eligible 257 / start 306
+  - baseline_Epworth_BL_adjusted: eligible 257 / start 306
+  - baseline_RBD_BL_adjusted: eligible 257 / start 306
+  - baseline_GDS_BL_adjusted: eligible 257 / start 306
+  - baseline_UPSIT_BL_adjusted: eligible 0 / start 306
+  - baseline_FreezingPastWeek_BL_adjusted: eligible 173 / start 306
+
+MULTIPLICITY REGISTRY
+----------------------------------------------------------------------------------------
+No p-value registry could be assembled from the available files.
+
+IMPORTANT LIMITATION
+----------------------------------------------------------------------------------------
+No standalone protocol screening / inclusion-exclusion file was available, so
+the cohort figure is an analytic cohort construction diagram rather than a
+true screening/enrollment CONSORT-style flow.

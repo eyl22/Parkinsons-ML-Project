@@ -1,0 +1,7 @@
+cohort,stage_order,stage_label,n_patients,notes
+discovery_main,1,PD-only discovery patients after Participant_Status restriction,440,Analytic cohort construction; not protocol screening
+discovery_main,2,With merged Step 2 baseline/final dataset,440,Subtype labels + Step 2 clinical utility dataset
+discovery_main,3,With baseline UPDRS III available,404,Unadjusted baseline motor availability
+discovery_main,4,With baseline and Year 2 motor outcome available,339,Year-2 delta / Fast_Progressor_Y2 candidate cohort
+discovery_main,5,With longitudinal follow-up meeting Step 4 rule,374,>=2 visits and >= 1.5 years follow-up
+discovery_main,6,High-confidence subtype sensitivity subset,306,GMM-based high-confidence labels only

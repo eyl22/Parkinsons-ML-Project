@@ -1,2 +1,2 @@
-outcome,n_nonmissing,kw_p,anova_p,adj_subtype_p,n_adjusted,mean_subtype_0,n_subtype_0,mean_subtype_1,n_subtype_1,mean_subtype_2,n_subtype_2,mean_subtype_3,n_subtype_3
-UPDRS3_BL,404,0.7376829517719548,0.7023582341358698,0.7919498806090737,391,20.954545454545453,88,21.708333333333332,96,20.28448275862069,116,21.346153846153847,104
+outcome,n_nonmissing,kw_p,anova_p,adj_subtype_p,n_adjusted,mean_subtype_0,n_subtype_0,mean_subtype_1,n_subtype_1,mean_subtype_2,n_subtype_2
+UPDRS3_BL,404,0.3934769500373259,0.49166405080695164,0.9090472687883698,371,21.171779141104295,163,21.70909090909091,110,20.3206106870229,131

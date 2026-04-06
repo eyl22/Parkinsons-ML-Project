@@ -1,0 +1,9 @@
+probast_ai_domain,signaling_question_or_risk,risk_level,evidence,recommended_writeup
+Participants,Were inclusion/exclusion and analytic sampling described clearly?,moderate,No formal screening file available; analytic flow reconstructed from existing datasets,Use analytic cohort flow and state limitation explicitly.
+Participants,Could participant selection induce spectrum bias?,moderate,PD-only restriction plus available follow-up may enrich for better-characterized participants,Report denominator losses by analysis.
+Predictors,Were predictors available at the intended prediction time?,low_to_moderate,"Baseline clinical covariates, ancestry PCs, and subtype are all baseline-available in the frozen runner",Clarify subtype derivation timing versus use.
+Outcome,Were outcomes defined consistently and blinded to predictors?,moderate,"Outcome derivation is scripted, but clustering/subtyping preceded downstream evaluation",Avoid implying fully prospective prediction development.
+Analysis,Was missing data handled transparently?,moderate,Complete-case analysis appears in the frozen workflow; this step now documents variable missingness and denominators,State no multiple-imputation was used unless later added.
+Analysis,Was overfitting optimism handled?,low,Repeated outer CV with nested tuning is already in frozen outputs,Highlight primary endpoint and avoid cherry-picking metrics.
+Analysis,Was model performance assessed broadly?,low,"AUROC, AP, Brier, log loss, calibration, and decision-curve outputs are available",Make calibration and clinical utility prominent in the paper.
+Applicability,Could ancestry or cohort shift limit transportability?,moderate_to_high,"Ancestry-sensitive analyses and external validation were done, but external projection did not recover all subtype structure",State this explicitly as a transportability limitation.

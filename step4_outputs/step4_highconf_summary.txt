@@ -12,33 +12,41 @@ Number of PC columns found: 10
 
 MOTOR BASELINE RESULTS
      outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  UPDRS3_BL           283  0.134916  0.150974       0.300606         274       21.563492          126       21.707317           82       19.146667           75
+0  UPDRS3_BL           283  0.134916  0.150974       0.362778         257       21.563492          126       21.707317           82       19.146667           75
 
 NON-MOTOR BASELINE RESULTS
-Empty DataFrame
-Columns: []
-Index: []
+               outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0              MoCA_BL           303  0.025100  0.030649       0.023604         274       26.934783          138       27.651163           86       26.708861           79
+1         SCOPA_AUT_BL           283  0.511725  0.452624       0.330438         274       14.349206          126       13.109756           82       12.866667           75
+2           Epworth_BL           282  0.800519  0.935238       0.943402         274        5.808000          125        5.634146           82        5.720000           75
+3               RBD_BL           283  0.415660  0.417117       0.496472         274        0.555556          126        0.646341           82        0.573333           75
+4               GDS_BL           283  0.616338  0.533838       0.406988         274        5.436508          126        5.219512           82        5.266667           75
+5             UPSIT_BL             0       NaN       NaN            NaN           0             NaN            0             NaN            0             NaN            0
+6  FreezingPastWeek_BL           177  0.912341  0.855380       0.733470         175        0.425000           80        0.346154           52        0.377778           45
+7     FallsPastWeek_BL           177  0.419947  0.705336       0.671782         175        0.100000           80        0.057692           52        0.111111           45
+8   FreezingPast12M_BL           177  0.698947  0.651946       0.763968         175        0.525000           80        0.461538           52        0.377778           45
+9      FallsPast12M_BL           177  0.345385  0.476514       0.330834         175        0.350000           80        0.250000           52        0.377778           45
 
 YEAR 2 DELTA RESULTS
         outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  Delta_UPDRS3           233  0.145801  0.193867        0.18827         229        5.682692          104        7.923077           65        5.203125           64
+0  Delta_UPDRS3           233  0.145801  0.193867       0.189037         225        5.682692          104        7.923077           65        5.203125           64
 
 ANNUAL SLOPE RESULTS
         outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  annual_slope           258  0.870856  0.826751       0.928714         254        2.099062          114        1.927615           72        2.169852           72
+0  annual_slope           258  0.870856  0.826751        0.91474         249        2.099062          114        1.927615           72        2.169852           72
 
 RAPID PROGRESSOR (YEAR 2) OMNIBUS P
-0.17017365652502245
+0.2407278467463477
 Rates by subtype:
 {0: 0.5192307692307693, 1: 0.6615384615384615, 2: 0.546875}
 
 RAPID PROGRESSOR (ANNUAL SLOPE) OMNIBUS P
-0.4181648370746367
+0.553913344425918
 Rates by subtype:
 {0: 0.2894736842105263, 1: 0.19444444444444445, 2: 0.2777777777777778}
 
 MIXED MODEL INTERACTION P
-0.8038706217034967
+0.7728334255292864
 Mixed model version: random_slope_full
-Mixed model rows: 4008
-Mixed model patients: 254
+Mixed model rows: 3951
+Mixed model patients: 249

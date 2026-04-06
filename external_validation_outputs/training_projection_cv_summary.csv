@@ -1,0 +1,2 @@
+n_patients,n_features,n_classes,cv_splits,accuracy,balanced_accuracy,macro_f1,weighted_f1,log_loss,mean_max_pred_prob,median_max_pred_prob,macro_ovr_auroc
+733,85,3,5,0.8772169167803547,0.8744315058607485,0.8749197944531774,0.8772098360856806,0.4315417013627363,0.9298253881525492,0.9965290530894592,

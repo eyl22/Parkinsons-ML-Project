@@ -1,0 +1,6 @@
+{
+  "subtype_labels": "D:\\My code in VS\\Parkinsons-ML-Project\\step3_patient_subtypes.csv",
+  "gene_summary": "D:\\My code in VS\\Parkinsons-ML-Project\\step3_gene_summary_by_subtype.csv",
+  "variant_file": "D:\\My code in VS\\Parkinsons-ML-Project\\step6_alphagenome_outputs_hg38\\step6_alphagenome_full_tidy_scores.csv",
+  "pathway_file": "D:\\My code in VS\\Parkinsons-ML-Project\\step3_cluster_pathway_signatures.csv"
+}

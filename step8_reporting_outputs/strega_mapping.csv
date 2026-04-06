@@ -1,0 +1,10 @@
+strega_item,expectation_for_paper,status,evidence,notes
+Study design and setting,Describe discovery PD cohort and external validation cohort separately,supported_by_outputs,discovery_analytic_flow.csv; external_analytic_flow.csv,Use analytic cohort construction wording.
+Participants,Report exact numbers at each major analysis stage,generated_here,analysis_denominators.csv,Important because no separate screening file is available.
+Variables / phenotype definitions,Define PD outcomes and baseline covariates clearly,supported_but_editorial_check_needed,Step4_with_ancestry.py; step2_clinical_utility_dataset_expanded.csv,Move definitions into methods supplement.
+Genotyping / genetic feature derivation,Describe patient-by-gene and patient-by-pathway derivation plus retained mapping,supported_by_inputs,patient_by_gene_matrix.csv; patient_by_pathway_burden.csv; reactome_gene_to_pathway_mapping.csv,Clarify this is pathway-level burden from targeted PD genetics panel.
+Population stratification,Report ancestry-PC adjustment and subgroup restriction analyses,supported_by_outputs,step4_all_extended_ancestry_summary.txt; step4_all_ancestry_sensitivity_summary.txt; step4_all_main_ancestry_ancestry_sensitivity_summary.txt,Show clusters are not well predicted by PCs alone.
+Bias / confounding,"Discuss ancestry imbalance, missingness, and post hoc cluster labeling risk",generated_here,probast_ai_self_audit.csv; reporting_summary.txt,Frame as limitations plus mitigation steps.
+Statistical methods,Report multiplicity plan and adjusted p-value registry,generated_here,multiplicity_plan.csv; multiplicity_registry.csv,Keep families separate.
+External replication,Report locked projection and direct external rediscovery separately,supported_by_outputs,external_validation_summary.txt; external_vs_training_signature_similarity.csv; external_unsupervised_k3_vs_training_signature_similarity.csv,Do not blend them as one validation claim.
+Transparency / reproducibility,Provide code/version info and file manifest,generated_here,reporting_manifest.csv,Useful for reviewers and supplement.

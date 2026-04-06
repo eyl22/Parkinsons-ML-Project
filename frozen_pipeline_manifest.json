@@ -1,0 +1,198 @@
+{
+  "started_at": "2026-03-28T18:44:11",
+  "project_root": "D:\\My code in VS\\Parkinsons-ML-Project",
+  "python_executable": "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+  "frozen_choices": {
+    "FINAL_K": 3,
+    "RANDOM_STATE": 123,
+    "HIGH_CONFIDENCE_THRESHOLD": 0.8,
+    "PRIMARY_STEP4_SCRIPT": "Step4_with_ancestry.py",
+    "OFFICIAL_EXTERNAL_VALIDATION_SCRIPT": "External_validation_2.py"
+  },
+  "canonical_files": {
+    "reactome_mapping": "reactome_gene_to_pathway_mapping.csv",
+    "pathway_mapping_qc": "pathway_mapping_qc.csv",
+    "pathway_burden_matrix": "patient_by_pathway_burden.csv",
+    "clinical_dataset_final": "step2_clinical_utility_dataset_expanded.csv",
+    "longitudinal_updrs3": "step2_longitudinal_updrs3_dataset.csv",
+    "baseline_year2_updrs3": "step2_updrs3_baseline_year2_dataset.csv",
+    "baseline_nonmotor": "step2_baseline_nonmotor_dataset.csv",
+    "subtypes": "step3_patient_subtypes.csv",
+    "subtypes_with_confidence": "step3_patient_subtypes_with_confidence.csv",
+    "subtypes_high_confidence": "step3_high_confidence_patient_subtypes.csv",
+    "pathway_signatures": "step3_cluster_pathway_signatures.csv",
+    "gene_summary_by_subtype": "step3_gene_summary_by_subtype.csv",
+    "subtypes_with_genes": "step3_patient_subtypes_with_genes.csv",
+    "tsne_tuning_summary": "step3_tsne_tuning_summary.csv",
+    "k_comparison_summary": "step3_k3_k4_model_comparison.csv",
+    "step4_output_dir": "step4_outputs",
+    "step5_output_dir": "step5_outputs_k=3",
+    "locked_model_output_dir": "step6_locked_outputs_k3",
+    "alphagenome_output_dir": "step6_alphagenome_outputs_hg38",
+    "external_validation_output_dir": "external_validation_outputs_v2"
+  },
+  "stages": [
+    {
+      "stage_key": "step1",
+      "stage_label": "Step 1 pathway burden build",
+      "script": "Step1.py",
+      "started_at": "2026-03-28T18:44:11",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Step1.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:44:48"
+    },
+    {
+      "stage_key": "step2",
+      "stage_label": "Step 2 clinical integration",
+      "script": "Step2.py",
+      "started_at": "2026-03-28T18:44:48",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Step2.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:44:50"
+    },
+    {
+      "stage_key": "step3",
+      "stage_label": "Step 3 subtype discovery",
+      "script": "Step3.py",
+      "started_at": "2026-03-28T18:44:50",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Step3.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:46:06"
+    },
+    {
+      "stage_key": "step4_primary",
+      "stage_label": "Step 4 primary clinical analysis",
+      "script": "Step4_with_ancestry.py",
+      "started_at": "2026-03-28T18:46:06",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Step4_with_ancestry.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:49:05"
+    },
+    {
+      "stage_key": "step5",
+      "stage_label": "Step 5 stability analysis",
+      "script": "Step5.py",
+      "started_at": "2026-03-28T18:49:05",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Step5.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:57:36"
+    },
+    {
+      "stage_key": "step6_locked_model",
+      "stage_label": "Step 6A locked subtype assignment model",
+      "script": "locked_subtype_model.py",
+      "started_at": "2026-03-28T18:57:36",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\locked_subtype_model.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:57:47"
+    },
+    {
+      "stage_key": "step6_orthogonal_biovalidation",
+      "stage_label": "Orthogonal biological validation",
+      "script": "Orthogonal_biovalidation_projectwired.py",
+      "started_at": "2026-03-28T18:57:47",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\Orthogonal_biovalidation_projectwired.py"
+      ],
+      "returncode": 0,
+      "status": "ok",
+      "finished_at": "2026-03-28T18:58:34"
+    },
+    {
+      "stage_key": "external_validation",
+      "stage_label": "Official external validation",
+      "script": "External_validation_2.py",
+      "started_at": "2026-03-28T18:58:34",
+      "command": [
+        "D:\\My code in VS\\Parkinsons-ML-Project\\.venv\\Scripts\\python.exe",
+        "D:\\My code in VS\\Parkinsons-ML-Project\\External_validation_2.py"
+      ],
+      "returncode": 2,
+      "status": "failed",
+      "finished_at": "2026-03-28T18:58:39"
+    }
+  ],
+  "alias_notes": [
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step2_clinical_utility_dataset.csv <- step2_clinical_utility_dataset_expanded.csv",
+    "[ALIAS] step3_k3_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k3_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv",
+    "[ALIAS] step3_k3_high_confidence_patient_subtypes.csv <- step3_high_confidence_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes.csv <- step3_patient_subtypes.csv",
+    "[ALIAS] step3_k4_patient_subtypes_with_confidence.csv <- step3_patient_subtypes_with_confidence.csv"
+  ],
+  "sanity_messages": [],
+  "finished_at": "2026-03-28T18:58:39"
+}

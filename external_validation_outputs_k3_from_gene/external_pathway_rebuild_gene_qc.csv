@@ -1,0 +1,86 @@
+pathway_name,matched_gene_count,matched_genes
+Post-translational protein modification,12,APOE;APP;BST1;DCTN1;FBXO7;MGAT4B;PARK7;RAB25;RAB29;SNX3;SQSTM1;VCP
+Neutrophil degranulation,11,ARHGAP45;BST1;CNN2;DNAJC13;FTL;GRN;LAMP2;NPC2;PSEN1;TTR;VCP
+Developmental Biology,10,CFL1;EIF4G1;FOXA2;FOXO3;GAB2;PAGR1;PSEN1;PSEN2;STX1B;TREM2
+Infectious disease,9,APP;ATP1A3;CHMP2B;CLU;EIF4G1;MGAT4B;STX1B;VCP;VPS37B
+Autophagy,8,CHMP2B;LAMP2;PARK7;PINK1;SQSTM1;VCP;VPS37B;WDR45
+Signaling by Interleukins,8,APP;CFL1;CNN2;CSF1R;FOXO3;GAB2;MAOA;SQSTM1
+Transport of small molecules,8,ABCA7;APOE;ATP13A2;ATP1A3;FTL;NPC1;NPC2;VCP
+Diseases of signal transduction by growth factor receptors and second messengers,7,DCTN1;FOXO3;GAB2;PSEN1;PSEN2;SQSTM1;VCP
+Metabolism of vitamins and cofactors,7,APOE;BST1;GCH1;MCCC1;PANK2;SPR;TTR
+Viral Infection Pathways,7,ATP1A3;CHMP2B;CLU;EIF4G1;MGAT4B;VCP;VPS37B
+trans-Golgi Network Vesicle Budding,7,APP;FTL;GAK;HIP1R;PICALM;SNX2;SNX5
+Clathrin-mediated endocytosis,6,BIN1;GAK;HIP1R;PICALM;SYT11;UBQLN2
+Golgi Associated Vesicle Biogenesis,6,FTL;GAK;HIP1R;PICALM;SNX2;SNX5
+Nervous system development,6,CFL1;EIF4G1;GAB2;PSEN1;PSEN2;TREM2
+RNA Polymerase II Transcription,6,APOE;CSF1R;FOXO3;PINK1;RAD9B;SETD1A
+Signaling by GPCR,6,APP;DGKQ;DRD2;DRD3;DRD4;DRD5
+"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",6,ARHGAP45;BAIAP2L2;CFL1;PICALM;VAPB;VCP
+Adaptive Immune System,5,DCTN1;FBXO7;TREM2;TREML1;VCP
+Amyloid fiber formation,5,APOE;APP;BACE1;SNCA;TTR
+Cellular responses to stimuli,5,DCTN1;FOXO3;SNCB;SQSTM1;VCP
+GPCR ligand binding,5,APP;DRD2;DRD3;DRD4;DRD5
+Metabolism of lipids,5,HSD3B7;PLA2G6;SMPD1;SQLE;VAPB
+"Platelet activation, signaling and aggregation",5,APP;CFL1;CLU;DGKQ;LAMP2
+RHO GTPase cycle,5,ARHGAP45;BAIAP2L2;PICALM;VAPB;VCP
+Dopamine receptors,4,DRD2;DRD3;DRD4;DRD5
+Intra-Golgi and retrograde Golgi-to-ER traffic,4,DCTN1;PLA2G6;STX6;VPS54
+Metabolism of amino acids and derivatives,4,ACMSD;DBH;MCCC1;TH
+Response to elevated platelet cytosolic Ca2+,4,APP;CFL1;CLU;LAMP2
+SARS-CoV Infections,4,ATP1A3;CHMP2B;MGAT4B;VCP
+Selective autophagy,4,PARK7;PINK1;SQSTM1;VCP
+Signaling by Receptor Tyrosine Kinases,4,APOE;GAB2;PSEN1;PSEN2
+Cargo recognition for clathrin-mediated endocytosis,3,PICALM;SYT11;UBQLN2
+Cell Cycle,3,CHMP2B;DCTN1;RAD9B
+DNA Repair,3,APBB1;RAD9B;VCP
+Dengue Virus Infection,3,CLU;EIF4G1;VCP
+EPH-Ephrin signaling,3,CFL1;PSEN1;PSEN2
+Extracellular matrix organization,3,APP;PSEN1;TTR
+G alpha (i) signalling events,3,APP;DRD3;DRD4
+Late endosomal microautophagy,3,CHMP2B;PARK7;VPS37B
+Metabolism of water-soluble vitamins and cofactors,3,BST1;MCCC1;PANK2
+Neddylation,3,FBXO7;SQSTM1;VCP
+Plasma lipoprotein clearance,3,APOE;NPC1;NPC2
+SARS-CoV-2 Infection,3,CHMP2B;MGAT4B;VCP
+Transmission across Chemical Synapses,3,KCNJ15;MAOA;SLC18A2
+WNT ligand biogenesis and trafficking,3,SNX3;VPS26A;VPS29
+p75 NTR receptor-mediated signalling,3,PSEN1;PSEN2;SQSTM1
+ABC-family proteins mediated transport,2,ABCA7;VCP
+Chaperone Mediated Autophagy,2,LAMP2;PARK7
+Deubiquitination,2,SNX3;VCP
+FOXO-mediated transcription of cell death genes,2,FOXO3;PINK1
+Fcgamma receptor (FCGR) dependent phagocytosis,2,CFL1;PLA2G6
+Formation of WDR5-containing histone-modifying complexes,2,PAGR1;SETD1A
+G alpha (q) signalling events,2,APP;DGKQ
+Golgi-to-ER retrograde transport,2,DCTN1;PLA2G6
+Immunoregulatory interactions between a Lymphoid and a non-Lymphoid cell,2,TREM2;TREML1
+Interferon Signaling,2,EIF4G1;SNCA
+Interleukin-1 signaling,2,APP;SQSTM1
+Interleukin-12 signaling,2,CFL1;CNN2
+Ion transport by P-type ATPases,2,ATP13A2;ATP1A3
+KEAP1-NFE2L2 pathway,2,SQSTM1;VCP
+LDL clearance,2,NPC1;NPC2
+Late Phase of HIV Life Cycle,2,CHMP2B;VPS37B
+Metabolism of amine-derived hormones,2,DBH;TH
+Metabolism of steroids,2,HSD3B7;SQLE
+Neurodegenerative Diseases,2,APP;FOXO3
+Norepinephrine Neurotransmitter Release Cycle,2,MAOA;SLC18A2
+PINK1-PRKN Mediated Mitophagy,2,PINK1;SQSTM1
+PIP3 activates AKT signaling,2,FOXO3;GAB2
+Phase I - Functionalization of compounds,2,MAOA;MAOB
+RAB geranylgeranylation,2,RAB25;RAB29
+RHOA GTPase cycle,2,ARHGAP45;VAPB
+Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),2,APOE;APP
+Retrograde transport at the Trans-Golgi-Network,2,STX6;VPS54
+Scavenging by Class A Receptors,2,APOE;FTL
+Semaphorin interactions,2,CFL1;TREM2
+Signaling by ALK in cancer,2,DCTN1;SQSTM1
+Signaling by CSF1 (M-CSF) in myeloid cells,2,CSF1R;GAB2
+Signaling by Nuclear Receptors,2,APOE;FOXO3
+Signaling by PTK6,2,GPNMB;LRRK2
+Sphingolipid metabolism,2,SMPD1;VAPB
+TGFBR3 PTM regulation,2,PSEN1;PSEN2
+"Tetrahydrobiopterin (BH4) synthesis, recycling, salvage and regulation",2,GCH1;SPR
+Translation,2,EIF4G1;VCP
+Transport to the Golgi and subsequent modification,2,DCTN1;MGAT4B
+Visual phototransduction,2,APOE;TTR

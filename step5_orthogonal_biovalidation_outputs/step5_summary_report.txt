@@ -1,0 +1,35 @@
+Step 5 orthogonal biological validation summary
+================================================
+
+Detected project inputs:
+- subtype labels: D:\My code in VS\Parkinsons-ML-Project\step3_patient_subtypes.csv
+- gene summary: D:\My code in VS\Parkinsons-ML-Project\step3_gene_summary_by_subtype.csv
+- variant file: D:\My code in VS\Parkinsons-ML-Project\step6_alphagenome_outputs_hg38\step6_alphagenome_full_tidy_scores.csv
+- pathway file: D:\My code in VS\Parkinsons-ML-Project\step3_cluster_pathway_signatures.csv
+
+Top cell-type marker overlaps:
+- subtype 0: dopaminergic_neuron (overlap=10, genes=DRD3;DRD4;DRD5;FOXA2;LMX1A;LMX1B;PITX3;SLC18A2;SNCA;TH); catecholamine_metabolism (overlap=4, genes=DBH;GCH1;SLC18A2;TH); lysosomal_endolysosomal (overlap=4, genes=LAMP2;NPC1;SMPD1;TMEM175)
+- subtype 1: dopaminergic_neuron (overlap=10, genes=DRD4;DRD5;FOXA2;LMX1A;LMX1B;PITX3;SLC18A2;SNCA;SNCB;SNCG); catecholamine_metabolism (overlap=6, genes=DBH;GCH1;MAOA;MAOB;SLC18A2;SPR); lysosomal_endolysosomal (overlap=5, genes=GPNMB;NPC1;NPC2;SMPD1;TMEM175)
+- subtype 2: dopaminergic_neuron (overlap=9, genes=DRD2;DRD4;FOXA2;LMX1A;LMX1B;PITX3;SLC18A2;SNCA;SNCG); catecholamine_metabolism (overlap=5, genes=DBH;GCH1;MAOB;SLC18A2;SPR); lysosomal_endolysosomal (overlap=5, genes=ATP13A2;GPNMB;LAMP2;NPC2;TMEM175)
+
+PD risk gene overlap:
+- subtype 0: overlap=24, genes=APOE;APP;BST1;DGKQ;DNAJC13;FBXO7;GAK;GCH1;GRN;HIP1R;LRRK2;MCCC1;NPC1;PARK7;PICALM;PINK1;PLA2G6;PSEN1;PSEN2;RAB29;SMPD1;SNCA;SQSTM1;TMEM175
+- subtype 2: overlap=16, genes=ATP13A2;BST1;GAK;GCH1;GPNMB;HIP1R;LRRK2;MAPT;MCCC1;PICALM;PINK1;PSEN2;RAB29;SETD1A;SNCA;TMEM175
+- subtype 1: overlap=15, genes=BST1;GAK;GCH1;GPNMB;HIP1R;LRRK2;MAPT;MCCC1;NPC1;PSEN2;RAB29;SETD1A;SMPD1;SNCA;TMEM175
+
+Known PD-biology pathway themes:
+- subtype 0: vesicle_endocytosis; gprotein_signaling; lysosome_autophagy; immune_inflammation
+- subtype 1: dopamine_synapse
+- subtype 2: vesicle_endocytosis; immune_inflammation
+
+Variant-file regulatory context support:
+- subtype 0: gtex=10, brain_context=10, blood_context=10, rnaseq=10, open_chromatin=10, tf_chip=10, histone_chip=10
+- subtype 1: gtex=10, brain_context=10, blood_context=10, rnaseq=10, open_chromatin=10, tf_chip=10, histone_chip=10
+- subtype 2: gtex=10, brain_context=10, blood_context=10, rnaseq=9, open_chromatin=10, tf_chip=10, histone_chip=10
+
+External RNA / proteomic overlap:
+- No external signature files were available, so this module was skipped.
+
+Notes:
+- The regulatory-context summary can run directly from the AlphaGenome tidy variant file, even when external eQTL / regulatory reference tables are absent.
+- To complete the public external-omics part, place blood RNA or proteomic signature tables inside the external_signatures directory.

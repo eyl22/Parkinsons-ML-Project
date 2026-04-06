@@ -1,0 +1,13 @@
+Subset,Outcome,Model,N,Subtype_P_Value,Subtype_LR_Statistic,Subtype_DF_Diff,Pseudo_R2
+all_patients,PDMEDUSE_Any,Logit_age_sex_adjusted,118,0.0236721123165668,5.118496907755919,1.0,0.43985696495481996
+all_patients,PDFEAT_Tremor_Onset,Logit_age_sex_adjusted,115,0.5386010123551672,0.3781387881951588,1.0,0.05304865726282726
+all_patients,PDFEAT_Rigidity_Onset,Logit_age_sex_adjusted,113,0.8900659889510174,0.019104964333394037,1.0,0.11665333020788349
+all_patients,PDFEAT_Bradykinesia_Onset,Logit_age_sex_adjusted,116,0.559491139079232,0.34058604804670267,1.0,0.040101908354158944
+all_patients,PDFEAT_PosturalInstability_Onset,Logit_age_sex_adjusted,115,0.23377349710111028,1.4177536394976187,1.0,0.016717115010738248
+all_patients,PDFEAT_OtherSymptoms_Onset,Logit_age_sex_adjusted,114,0.3363406769929317,0.924329775120782,1.0,0.03187977486968918
+high_confidence_only,PDMEDUSE_Any,Logit_age_sex_adjusted,104,0.02824642588824267,4.812963730601691,1.0,0.424802721336734
+high_confidence_only,PDFEAT_Tremor_Onset,Logit_age_sex_adjusted,101,0.9154743130237467,0.011264886763029835,1.0,0.038546396531435434
+high_confidence_only,PDFEAT_Rigidity_Onset,Logit_age_sex_adjusted,99,0.783982378727107,0.0751489272231396,1.0,0.07994776171280593
+high_confidence_only,PDFEAT_Bradykinesia_Onset,Logit_age_sex_adjusted,102,0.9019079898409901,0.015190918389251351,1.0,0.017587176804030102
+high_confidence_only,PDFEAT_PosturalInstability_Onset,Logit_age_sex_adjusted,101,0.43650001805606065,0.6054661278395201,1.0,0.006973836034835812
+high_confidence_only,PDFEAT_OtherSymptoms_Onset,Logit_age_sex_adjusted,100,0.45613581359436917,0.5553600501471294,1.0,0.02108678357532845

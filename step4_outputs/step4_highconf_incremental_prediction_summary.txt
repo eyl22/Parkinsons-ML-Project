@@ -1,242 +1,147 @@
 INCREMENTAL PREDICTIVE VALUE ANALYSIS: high_confidence_only
 ==========================================================================================
 
-This section compares:
-1. clinical_only
-2. clinical_plus_hard_subtype
-3. clinical_plus_soft_subtype
-4. clinical_plus_soft_subtype_interactions (when available)
+Primary predictive framing in this updated Step 4:
+1. Full cohort is the main analysis.
+2. High-confidence subset is sensitivity only.
+3. Only two model families are compared: clinical_only vs clinical_plus_hard_subtype.
+4. Binary / clinically meaningful outcomes are emphasized first.
+5. Repeated outer CV is paired with nested tuning, calibration summaries, and decision-curve outputs.
 
-It also includes continuous / longitudinal outcomes and repeated CV intervals.
-
-OUTCOME: fast_progressor_y2 (binary)
+OUTCOME: fast_progressor_y2_primary (binary; primary)
 ------------------------------------------------------------------------------------------
-fast_progressor_y2 / clinical_only
+fast_progressor_y2_primary / clinical_only
 ----------------------------------------------------------------------
 N patients: 233
 N events: 132
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
-Patient-aggregated AUROC: 0.5426
-Patient-aggregated average precision: 0.6235
-Patient-aggregated Brier score: 0.2539
-Patient-aggregated log loss: 0.7041
-Splitwise AUROC mean [95% interval]: 0.5473 [0.4095, 0.6738]
-Splitwise average precision mean [95% interval]: 0.6479 [0.5496, 0.7544]
-Patient-aggregated calibration intercept: 0.2630
-Patient-aggregated calibration slope: 0.2759
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated AUROC: 0.4890
+Patient-aggregated average precision: 0.5720
+Patient-aggregated Brier score: 0.2712
+Patient-aggregated log loss: 0.7467
+Patient-aggregated calibration slope: -0.0591
 
-fast_progressor_y2 / clinical_plus_hard_subtype
+fast_progressor_y2_primary / clinical_plus_hard_subtype
 ----------------------------------------------------------------------
 N patients: 233
 N events: 132
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
-Patient-aggregated AUROC: 0.5623
-Patient-aggregated average precision: 0.6368
-Patient-aggregated Brier score: 0.2533
-Patient-aggregated log loss: 0.7039
-Splitwise AUROC mean [95% interval]: 0.5639 [0.4282, 0.6825]
-Splitwise average precision mean [95% interval]: 0.6635 [0.5570, 0.7564]
-Patient-aggregated calibration intercept: 0.2619
-Patient-aggregated calibration slope: 0.3307
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated AUROC: 0.5250
+Patient-aggregated average precision: 0.5969
+Patient-aggregated Brier score: 0.2715
+Patient-aggregated log loss: 0.7519
+Patient-aggregated calibration slope: 0.0299
 
-fast_progressor_y2 / clinical_plus_soft_subtype
-----------------------------------------------------------------------
-N patients: 233
-N events: 132
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob']
-Patient-aggregated AUROC: 0.5552
-Patient-aggregated average precision: 0.6324
-Patient-aggregated Brier score: 0.2559
-Patient-aggregated log loss: 0.7093
-Splitwise AUROC mean [95% interval]: 0.5565 [0.4162, 0.6799]
-Splitwise average precision mean [95% interval]: 0.6617 [0.5712, 0.7879]
-Patient-aggregated calibration intercept: 0.2629
-Patient-aggregated calibration slope: 0.2764
+Hard subtype vs clinical_only: delta AUROC = 0.0360, delta AP = 0.0249, Brier improvement = -0.0003, delta calibration slope = 0.0890
 
-fast_progressor_y2 / clinical_plus_soft_subtype_interactions
-----------------------------------------------------------------------
-N patients: 233
-N events: 132
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_0', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_1', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_2', 'INT__UPDRS3_BL__x__GMM_Prob_Margin', 'INT__UPDRS3_BL__x__GMM_Second_Prob', 'INT__UPDRS3_BL__x__GMM_Max_Prob', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_0', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_1', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_2', 'INT__Disease_Duration_Years__x__GMM_Prob_Margin', 'INT__Disease_Duration_Years__x__GMM_Second_Prob', 'INT__Disease_Duration_Years__x__GMM_Max_Prob']
-Patient-aggregated AUROC: 0.5256
-Patient-aggregated average precision: 0.6101
-Patient-aggregated Brier score: 0.2662
-Patient-aggregated log loss: 0.7342
-Splitwise AUROC mean [95% interval]: 0.5279 [0.3784, 0.6693]
-Splitwise average precision mean [95% interval]: 0.6345 [0.5278, 0.7435]
-Patient-aggregated calibration intercept: 0.2648
-Patient-aggregated calibration slope: 0.0850
-
-Comparison vs clinical_only -> clinical_plus_hard_subtype: delta patient-agg AUROC = 0.0197, delta patient-agg average precision = 0.0133, Brier improvement = 0.0005, log-loss improvement = 0.0003
-Comparison vs clinical_only -> clinical_plus_soft_subtype: delta patient-agg AUROC = 0.0126, delta patient-agg average precision = 0.0089, Brier improvement = -0.0021, log-loss improvement = -0.0052
-Comparison vs clinical_only -> clinical_plus_soft_subtype_interactions: delta patient-agg AUROC = -0.0170, delta patient-agg average precision = -0.0134, Brier improvement = -0.0124, log-loss improvement = -0.0300
-
-OUTCOME: delta_updrs3_continuous (continuous)
+OUTCOME: rapid_progressor_slope_primary (binary; primary)
 ------------------------------------------------------------------------------------------
-delta_updrs3_continuous / clinical_only
+rapid_progressor_slope_primary / clinical_only
 ----------------------------------------------------------------------
-N patients: 233
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
-Patient-aggregated RMSE: 9.1663
-Patient-aggregated MAE: 7.3261
-Patient-aggregated R^2: 0.0246
-Splitwise RMSE mean [95% interval]: 9.1214 [6.7126, 11.2684]
-Splitwise R^2 mean [95% interval]: -0.0028 [-0.2054, 0.1495]
+N patients: 258
+N events: 67
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated AUROC: 0.6147
+Patient-aggregated average precision: 0.3567
+Patient-aggregated Brier score: 0.2359
+Patient-aggregated log loss: 0.6686
+Patient-aggregated calibration slope: 0.5059
 
-delta_updrs3_continuous / clinical_plus_hard_subtype
+rapid_progressor_slope_primary / clinical_plus_hard_subtype
 ----------------------------------------------------------------------
-N patients: 233
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
-Patient-aggregated RMSE: 9.1585
-Patient-aggregated MAE: 7.3333
-Patient-aggregated R^2: 0.0262
-Splitwise RMSE mean [95% interval]: 9.1226 [7.1615, 11.2189]
-Splitwise R^2 mean [95% interval]: -0.0026 [-0.1893, 0.1106]
+N patients: 258
+N events: 67
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated AUROC: 0.5923
+Patient-aggregated average precision: 0.3576
+Patient-aggregated Brier score: 0.2397
+Patient-aggregated log loss: 0.6759
+Patient-aggregated calibration slope: 0.4334
 
-delta_updrs3_continuous / clinical_plus_soft_subtype
-----------------------------------------------------------------------
-N patients: 233
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob']
-Patient-aggregated RMSE: 9.2486
-Patient-aggregated MAE: 7.3667
-Patient-aggregated R^2: 0.0070
-Splitwise RMSE mean [95% interval]: 9.2185 [7.1763, 11.5368]
-Splitwise R^2 mean [95% interval]: -0.0248 [-0.2959, 0.0826]
+Hard subtype vs clinical_only: delta AUROC = -0.0223, delta AP = 0.0009, Brier improvement = -0.0038, delta calibration slope = -0.0725
 
-delta_updrs3_continuous / clinical_plus_soft_subtype_interactions
-----------------------------------------------------------------------
-N patients: 233
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_0', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_1', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_2', 'INT__UPDRS3_BL__x__GMM_Prob_Margin', 'INT__UPDRS3_BL__x__GMM_Second_Prob', 'INT__UPDRS3_BL__x__GMM_Max_Prob', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_0', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_1', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_2', 'INT__Disease_Duration_Years__x__GMM_Prob_Margin', 'INT__Disease_Duration_Years__x__GMM_Second_Prob', 'INT__Disease_Duration_Years__x__GMM_Max_Prob']
-Patient-aggregated RMSE: 9.4156
-Patient-aggregated MAE: 7.5200
-Patient-aggregated R^2: -0.0292
-Splitwise RMSE mean [95% interval]: 9.4177 [7.3089, 11.5268]
-Splitwise R^2 mean [95% interval]: -0.0700 [-0.3876, 0.0817]
-
-Comparison vs clinical_only -> clinical_plus_hard_subtype: delta patient-agg R^2 = 0.0017, RMSE improvement = 0.0078, MAE improvement = -0.0071
-Comparison vs clinical_only -> clinical_plus_soft_subtype: delta patient-agg R^2 = -0.0176, RMSE improvement = -0.0823, MAE improvement = -0.0405
-Comparison vs clinical_only -> clinical_plus_soft_subtype_interactions: delta patient-agg R^2 = -0.0538, RMSE improvement = -0.2493, MAE improvement = -0.1939
-
-OUTCOME: rapid_progressor_slope (binary)
+OUTCOME: annual_slope_secondary (continuous; secondary)
 ------------------------------------------------------------------------------------------
-rapid_progressor_slope / clinical_only
+annual_slope_secondary / clinical_only
 ----------------------------------------------------------------------
 N patients: 258
-N events: 67
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
-Patient-aggregated AUROC: 0.5706
-Patient-aggregated average precision: 0.3268
-Patient-aggregated Brier score: 0.2481
-Patient-aggregated log loss: 0.6925
-Splitwise AUROC mean [95% interval]: 0.5707 [0.4303, 0.7103]
-Splitwise average precision mean [95% interval]: 0.3635 [0.2577, 0.5383]
-Patient-aggregated calibration intercept: -1.0324
-Patient-aggregated calibration slope: 0.3176
+Outer CV: 5 folds x 10 repeats
+Nested tuning: RidgeCV over alpha grid [np.float64(0.001), np.float64(0.0031622776601683794), np.float64(0.01), np.float64(0.03162277660168379), np.float64(0.1), np.float64(0.31622776601683794), np.float64(1.0), np.float64(3.1622776601683795), np.float64(10.0), np.float64(31.622776601683793), np.float64(100.0), np.float64(316.22776601683796), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated RMSE: 2.3969
+Patient-aggregated MAE: 1.6602
+Patient-aggregated R^2: 0.0279
 
-rapid_progressor_slope / clinical_plus_hard_subtype
+annual_slope_secondary / clinical_plus_hard_subtype
 ----------------------------------------------------------------------
 N patients: 258
-N events: 67
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
-Patient-aggregated AUROC: 0.5654
-Patient-aggregated average precision: 0.3129
-Patient-aggregated Brier score: 0.2490
-Patient-aggregated log loss: 0.6953
-Splitwise AUROC mean [95% interval]: 0.5668 [0.4529, 0.7099]
-Splitwise average precision mean [95% interval]: 0.3554 [0.2716, 0.4774]
-Patient-aggregated calibration intercept: -1.0304
-Patient-aggregated calibration slope: 0.2732
+Outer CV: 5 folds x 10 repeats
+Nested tuning: RidgeCV over alpha grid [np.float64(0.001), np.float64(0.0031622776601683794), np.float64(0.01), np.float64(0.03162277660168379), np.float64(0.1), np.float64(0.31622776601683794), np.float64(1.0), np.float64(3.1622776601683795), np.float64(10.0), np.float64(31.622776601683793), np.float64(100.0), np.float64(316.22776601683796), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated RMSE: 2.4033
+Patient-aggregated MAE: 1.6638
+Patient-aggregated R^2: 0.0227
 
-rapid_progressor_slope / clinical_plus_soft_subtype
-----------------------------------------------------------------------
-N patients: 258
-N events: 67
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob']
-Patient-aggregated AUROC: 0.5527
-Patient-aggregated average precision: 0.3128
-Patient-aggregated Brier score: 0.2507
-Patient-aggregated log loss: 0.6980
-Splitwise AUROC mean [95% interval]: 0.5561 [0.4257, 0.7010]
-Splitwise average precision mean [95% interval]: 0.3539 [0.2474, 0.5117]
-Patient-aggregated calibration intercept: -1.0294
-Patient-aggregated calibration slope: 0.2470
+Hard subtype vs clinical_only: delta R^2 = -0.0052, RMSE improvement = -0.0064, MAE improvement = -0.0036
 
-rapid_progressor_slope / clinical_plus_soft_subtype_interactions
-----------------------------------------------------------------------
-N patients: 258
-N events: 67
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_0', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_1', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_2', 'INT__UPDRS3_BL__x__GMM_Prob_Margin', 'INT__UPDRS3_BL__x__GMM_Second_Prob', 'INT__UPDRS3_BL__x__GMM_Max_Prob', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_0', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_1', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_2', 'INT__Disease_Duration_Years__x__GMM_Prob_Margin', 'INT__Disease_Duration_Years__x__GMM_Second_Prob', 'INT__Disease_Duration_Years__x__GMM_Max_Prob']
-Patient-aggregated AUROC: 0.5152
-Patient-aggregated average precision: 0.2846
-Patient-aggregated Brier score: 0.2588
-Patient-aggregated log loss: 0.7177
-Splitwise AUROC mean [95% interval]: 0.5230 [0.4064, 0.6531]
-Splitwise average precision mean [95% interval]: 0.3263 [0.2332, 0.4841]
-Patient-aggregated calibration intercept: -1.0430
-Patient-aggregated calibration slope: 0.0396
-
-Comparison vs clinical_only -> clinical_plus_hard_subtype: delta patient-agg AUROC = -0.0052, delta patient-agg average precision = -0.0139, Brier improvement = -0.0009, log-loss improvement = -0.0028
-Comparison vs clinical_only -> clinical_plus_soft_subtype: delta patient-agg AUROC = -0.0179, delta patient-agg average precision = -0.0141, Brier improvement = -0.0025, log-loss improvement = -0.0056
-Comparison vs clinical_only -> clinical_plus_soft_subtype_interactions: delta patient-agg AUROC = -0.0554, delta patient-agg average precision = -0.0423, Brier improvement = -0.0107, log-loss improvement = -0.0252
-
-OUTCOME: annual_slope_continuous (continuous)
+OUTCOME: medication_initiation_primary (binary; primary)
 ------------------------------------------------------------------------------------------
-annual_slope_continuous / clinical_only
+medication_initiation_primary / clinical_only
 ----------------------------------------------------------------------
 N patients: 258
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
-Patient-aggregated RMSE: 2.4193
-Patient-aggregated MAE: 1.6681
-Patient-aggregated R^2: 0.0097
-Splitwise RMSE mean [95% interval]: 2.4057 [1.8472, 2.9935]
-Splitwise R^2 mean [95% interval]: -0.0198 [-0.2252, 0.1621]
+N events: 246
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated AUROC: 0.4129
+Patient-aggregated average precision: 0.9344
+Patient-aggregated Brier score: 0.2155
+Patient-aggregated log loss: 0.6224
+Patient-aggregated calibration slope: -1.0123
 
-annual_slope_continuous / clinical_plus_hard_subtype
+medication_initiation_primary / clinical_plus_hard_subtype
 ----------------------------------------------------------------------
 N patients: 258
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
-Patient-aggregated RMSE: 2.4426
-Patient-aggregated MAE: 1.6819
-Patient-aggregated R^2: -0.0095
-Splitwise RMSE mean [95% interval]: 2.4313 [1.8665, 3.0077]
-Splitwise R^2 mean [95% interval]: -0.0419 [-0.2710, 0.1596]
+N events: 246
+Outer CV: 5 folds x 10 repeats
+Nested tuning: LogisticRegressionCV over C grid [np.float64(0.001), np.float64(0.005623413251903491), np.float64(0.03162277660168379), np.float64(0.1778279410038923), np.float64(1.0), np.float64(5.623413251903491), np.float64(31.622776601683793), np.float64(177.82794100389228), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated AUROC: 0.4763
+Patient-aggregated average precision: 0.9406
+Patient-aggregated Brier score: 0.1828
+Patient-aggregated log loss: 0.5584
+Patient-aggregated calibration slope: -0.4144
 
-annual_slope_continuous / clinical_plus_soft_subtype
+Hard subtype vs clinical_only: delta AUROC = 0.0633, delta AP = 0.0062, Brier improvement = 0.0327, delta calibration slope = 0.5978
+
+OUTCOME: delta_updrs3_secondary (continuous; secondary)
+------------------------------------------------------------------------------------------
+delta_updrs3_secondary / clinical_only
 ----------------------------------------------------------------------
-N patients: 258
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob']
-Patient-aggregated RMSE: 2.4392
-Patient-aggregated MAE: 1.6804
-Patient-aggregated R^2: -0.0067
-Splitwise RMSE mean [95% interval]: 2.4293 [1.8545, 3.0118]
-Splitwise R^2 mean [95% interval]: -0.0406 [-0.3243, 0.1403]
+N patients: 233
+Outer CV: 5 folds x 10 repeats
+Nested tuning: RidgeCV over alpha grid [np.float64(0.001), np.float64(0.0031622776601683794), np.float64(0.01), np.float64(0.03162277660168379), np.float64(0.1), np.float64(0.31622776601683794), np.float64(1.0), np.float64(3.1622776601683795), np.float64(10.0), np.float64(31.622776601683793), np.float64(100.0), np.float64(316.22776601683796), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3']
+Patient-aggregated RMSE: 9.3078
+Patient-aggregated MAE: 7.3207
+Patient-aggregated R^2: -0.0058
 
-annual_slope_continuous / clinical_plus_soft_subtype_interactions
+delta_updrs3_secondary / clinical_plus_hard_subtype
 ----------------------------------------------------------------------
-N patients: 258
-CV: 5 folds x 10 repeats
-Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'GMM_Prob_Subtype_0', 'GMM_Prob_Subtype_1', 'GMM_Prob_Subtype_2', 'GMM_Prob_Margin', 'GMM_Second_Prob', 'GMM_Max_Prob', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_0', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_1', 'INT__UPDRS3_BL__x__GMM_Prob_Subtype_2', 'INT__UPDRS3_BL__x__GMM_Prob_Margin', 'INT__UPDRS3_BL__x__GMM_Second_Prob', 'INT__UPDRS3_BL__x__GMM_Max_Prob', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_0', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_1', 'INT__Disease_Duration_Years__x__GMM_Prob_Subtype_2', 'INT__Disease_Duration_Years__x__GMM_Prob_Margin', 'INT__Disease_Duration_Years__x__GMM_Second_Prob', 'INT__Disease_Duration_Years__x__GMM_Max_Prob']
-Patient-aggregated RMSE: 2.5113
-Patient-aggregated MAE: 1.7455
-Patient-aggregated R^2: -0.0671
-Splitwise RMSE mean [95% interval]: 2.5094 [1.9133, 3.0678]
-Splitwise R^2 mean [95% interval]: -0.1095 [-0.4470, 0.1165]
+N patients: 233
+Outer CV: 5 folds x 10 repeats
+Nested tuning: RidgeCV over alpha grid [np.float64(0.001), np.float64(0.0031622776601683794), np.float64(0.01), np.float64(0.03162277660168379), np.float64(0.1), np.float64(0.31622776601683794), np.float64(1.0), np.float64(3.1622776601683795), np.float64(10.0), np.float64(31.622776601683793), np.float64(100.0), np.float64(316.22776601683796), np.float64(1000.0)]
+Features: ['Age_BL', 'Sex', 'Disease_Duration_Years', 'UPDRS3_BL', 'MoCA_BL', 'LEDD_BL', 'SCOPA_AUT_BL', 'Epworth_BL', 'RBD_BL', 'GDS_BL', 'UPSIT_BL', 'FreezingPastWeek_BL', 'FallsPastWeek_BL', 'FreezingPast12M_BL', 'FallsPast12M_BL', 'Genetic_PRS_PC1', 'Genetic_PRS_PC2', 'Genetic_PRS_PC3', 'Subtype']
+Patient-aggregated RMSE: 9.2925
+Patient-aggregated MAE: 7.3216
+Patient-aggregated R^2: -0.0025
 
-Comparison vs clinical_only -> clinical_plus_hard_subtype: delta patient-agg R^2 = -0.0192, RMSE improvement = -0.0233, MAE improvement = -0.0139
-Comparison vs clinical_only -> clinical_plus_soft_subtype: delta patient-agg R^2 = -0.0164, RMSE improvement = -0.0199, MAE improvement = -0.0123
-Comparison vs clinical_only -> clinical_plus_soft_subtype_interactions: delta patient-agg R^2 = -0.0768, RMSE improvement = -0.0920, MAE improvement = -0.0775
+Hard subtype vs clinical_only: delta R^2 = 0.0033, RMSE improvement = 0.0153, MAE improvement = -0.0009

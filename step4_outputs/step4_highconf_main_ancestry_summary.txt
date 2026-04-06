@@ -12,33 +12,41 @@ Number of PC columns found: 10
 
 MOTOR BASELINE RESULTS
      outcome  n_nonmissing     kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  UPDRS3_BL           268  0.29015  0.351268       0.386364         268       20.983193          119       21.263158           76        19.30137           73
+0  UPDRS3_BL           268  0.29015  0.351268       0.456544         251       20.983193          119       21.263158           76        19.30137           73
 
 NON-MOTOR BASELINE RESULTS
-Empty DataFrame
-Columns: []
-Index: []
+               outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
+0              MoCA_BL           283  0.022130  0.030018       0.034027         268       26.914729          129       27.658228           79       26.653333           75
+1         SCOPA_AUT_BL           268  0.626256  0.445077       0.333401         268       14.243697          119       12.671053           76       13.041096           73
+2           Epworth_BL           268  0.898603  0.956977       0.934812         268        5.873950          119        5.802632           76        5.726027           73
+3               RBD_BL           268  0.451196  0.452822       0.605364         268        0.554622          119        0.644737           76        0.575342           73
+4               GDS_BL           268  0.378037  0.358855       0.389174         268        5.495798          119        5.223684           76        5.246575           73
+5             UPSIT_BL             0       NaN       NaN            NaN           0             NaN            0             NaN            0             NaN            0
+6  FreezingPastWeek_BL           172  0.850864  0.690330       0.771272         172        0.423077           78        0.300000           50        0.386364           44
+7     FallsPastWeek_BL           172  0.432351  0.717812       0.677216         172        0.102564           78        0.060000           50        0.113636           44
+8   FreezingPast12M_BL           172  0.743979  0.631631       0.863435         172        0.525641           78        0.420000           50        0.386364           44
+9      FallsPast12M_BL           172  0.369845  0.502692       0.315235         172        0.358974           78        0.260000           50        0.386364           44
 
 YEAR 2 DELTA RESULTS
         outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  Delta_UPDRS3           223  0.278718  0.334346       0.251815         223        5.909091           99        7.606557           61        5.222222           63
+0  Delta_UPDRS3           223  0.278718  0.334346       0.247253         219        5.909091           99        7.606557           61        5.222222           63
 
 ANNUAL SLOPE RESULTS
         outcome  n_nonmissing      kw_p   anova_p  adj_subtype_p  n_adjusted  mean_subtype_0  n_subtype_0  mean_subtype_1  n_subtype_1  mean_subtype_2  n_subtype_2
-0  annual_slope           248  0.788822  0.643105       0.743115         248        2.164788          109        1.846736           68        2.176511           71
+0  annual_slope           248  0.788822  0.643105       0.620245         243        2.164788          109        1.846736           68        2.176511           71
 
 RAPID PROGRESSOR (YEAR 2) OMNIBUS P
-0.17557305609221582
+0.2581939878711948
 Rates by subtype:
 {0: 0.5252525252525253, 1: 0.6557377049180327, 2: 0.5555555555555556}
 
 RAPID PROGRESSOR (ANNUAL SLOPE) OMNIBUS P
-0.2875177612745432
+0.41466588955340344
 Rates by subtype:
 {0: 0.30275229357798167, 1: 0.19117647058823528, 2: 0.28169014084507044}
 
 MIXED MODEL INTERACTION P
-0.5921669635598209
+0.5559744568433069
 Mixed model version: random_slope_full
-Mixed model rows: 3914
-Mixed model patients: 248
+Mixed model rows: 3857
+Mixed model patients: 243

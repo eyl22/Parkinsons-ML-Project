@@ -1,0 +1,6 @@
+Metric,Value
+n_external_patients,205
+n_target_features,85
+n_overlapping_features,85
+n_missing_features_filled_with_zero,0
+n_extra_external_features_ignored,0
