@@ -3,7 +3,7 @@
 """
 Preprocess BioFIND Project 108 NeuroX PLINK data into the same
 patient-by-gene and patient-by-pathway feature space used by the
-user's Project 115 Parkinson's pipeline.
+Project 115 Parkinson's pipeline.
 
 What this script does
 ---------------------
@@ -28,11 +28,6 @@ Assumptions
 - PLINK 1.9 is available on PATH (or provided via --plink-exec)
 - Missing additive genotypes are treated as 0 when collapsing to binary gene features
 
-Important
----------
-This script creates preprocessing outputs only. If you want full external subtype
-assignment afterward, you will still need your original subtype labels/model
-assignment step.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-External BioFIND validation script rebuilt to mirror the user's actual
-Step 1 + Step 3 discovery pipeline much more closely.
+External BioFIND validation using the Step 1 + Step 3 discovery pipeline.
 
 What this script does
 ---------------------
@@ -47,12 +46,6 @@ D. DIRECT EXTERNAL UNSUPERVISED REDISCOVERY
    6. Save Step 3-like patient subtype files and pathway signatures.
    7. Compare external rediscovered pathway signatures back to Project 115.
 
-Important note
---------------
-This script is designed to get much closer to a true replication of the user's
-actual discovery pipeline than the older external projection script. It still
-supports a locked-label projection branch, but it also adds a Step 1 + Step 3
-style direct unsupervised rediscovery branch inside BioFIND.
 """
 
 from __future__ import annotations
@@ -160,8 +153,7 @@ def to_numeric_or_nan(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 
 def impute_numeric_matrix(df: pd.DataFrame, fill_value: float = 0.0) -> pd.DataFrame:
     """
-    Match the user's Step 3 behavior more closely:
-    force numeric, preserve empty columns, and fill missing values with 0.
+    Coerce numeric values, preserve empty columns, and impute missing values.
     """
     x = df.apply(pd.to_numeric, errors="coerce")
     imputer = SimpleImputer(
@@ -2035,7 +2027,6 @@ def main() -> None:
 
     project_dir = Path(args.project_dir)
 
-    # Autodetect common BioFIND phenotype files seen in this project directory if the user did not pass them explicitly.
     args.biofind_primary_diagnosis = resolve_optional_input_path(
         project_dir,
         args.biofind_primary_diagnosis,

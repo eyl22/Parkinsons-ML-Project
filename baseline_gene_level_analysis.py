@@ -16,10 +16,6 @@ from sklearn.metrics import silhouette_score
 # KMEANS MAIN SOLUTION + GMM SOFT MEMBERSHIP
 # ============================================================
 #
-# This baseline mirrors your Step 3 pipeline as closely as possible,
-# but uses the ORIGINAL gene-level burden matrix instead of the
-# pathway-level burden matrix.
-#
 # Purpose:
 # - provide a direct baseline comparison
 # - test whether pathway-level aggregation actually improves:
@@ -31,9 +27,6 @@ from sklearn.metrics import silhouette_score
 # IMPORTANT:
 # - Main subtype labels come from KMeans
 # - GMM probabilities are aligned to the KMeans subtype numbering
-# - This lets you compare:
-#   - gene-level baseline
-#   - pathway-level final model
 #
 # ============================================================
 

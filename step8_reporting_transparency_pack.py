@@ -3,11 +3,6 @@
 """
 STEP 8: Reporting / transparency pack for the PD genetic subtype project.
 
-Purpose
--------
-Turn the current analysis outputs into a submission-grade reporting bundle that
-is easier to defend during manuscript review.
-
 This step is intentionally downstream of discovery / validation. It does not
 change subtype labels or scientific results. Instead, it summarizes:
 - analytic cohort construction

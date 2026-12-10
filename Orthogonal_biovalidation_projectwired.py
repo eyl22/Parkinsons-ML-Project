@@ -2,16 +2,6 @@
 #!/usr/bin/env python3
 """
 Step 5: Orthogonal biological validation beyond AlphaGenome
-Fixed/project-wired version for the Parkinson's Disease subtype pipeline.
-
-What this version fixes:
-- correctly parses the actual Step 3 wide-format gene and pathway files
-- correctly aggregates the actual AlphaGenome tidy output into subtype-level top variants
-- does not require a subtype-label file to run
-- uses safer autodetection/validation for input files
-- improves fallback cell-marker sets so the cell-type module returns meaningful overlaps
-- produces a real regulatory-context summary directly from the AlphaGenome file when external
-  eQTL / regulatory reference tables are not present
 """
 
 from __future__ import annotations
@@ -102,8 +92,7 @@ BUILTIN_PD_BIOLOGY_KEYWORDS = {
     "gprotein_signaling": ["g alpha", "gpcr", "rho gtpase"],
 }
 
-# Broad fallback marker sets. These are intentionally more inclusive than the initial version
-# because the project gene summary is not bulk RNA expression; it is a subtype-driving gene list.
+# Fallback markers for subtype-driving gene lists rather than bulk RNA expression.
 BUILTIN_CELL_MARKERS = {
     "dopaminergic_neuron": {
         "TH", "SLC6A3", "DDC", "ALDH1A1", "NR4A2", "PITX3", "LMX1A", "LMX1B",

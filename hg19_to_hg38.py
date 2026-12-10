@@ -2,7 +2,6 @@
 # LIFTOVER variant_table_for_annotation.csv FROM hg19 -> hg38
 # USING PICARD
 #
-# FIXED VERSION:
 # - keeps original chr prefixes
 # - writes all hg38 outputs to a separate folder
 # - keeps final hg38 CSV with same column labels:

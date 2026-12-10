@@ -1,7 +1,5 @@
 # ============================================================
 # STEP 4B: ANCESTRY-SENSITIVE VALIDATION
-# Based on your Step 4 framework, but kept as a separate file
-# so your original Step 4 code stays unchanged.
 #
 # GOAL:
 # Test whether subtype-related clinical results remain similar

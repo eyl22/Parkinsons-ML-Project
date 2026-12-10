@@ -9,10 +9,10 @@ import myvariant
 
 
 # ============================================================
-# IMPROVED NEUROX SNP-TO-GENE + PATIENT-BY-GENE PIPELINE
+# NEUROX SNP-TO-GENE + PATIENT-BY-GENE PIPELINE
 # ============================================================
 #
-# This version improves mapping by using:
+# Mapping methods:
 # 1. direct NeuroX marker-name parsing
 # 2. rsID extraction + MyVariant lookup
 # 3. chromosome-position mapping from a local GTF or GFF3 gene file
@@ -23,11 +23,6 @@ import myvariant
 # - neurox_mapped_snp_to_gene.csv
 # - neurox_patient_by_gene_matrix.csv
 #
-# Notes:
-# - Put your NeuroX PLINK files in NeuroX/
-# - Put a human gene annotation file in NeuroX/
-#   Supported: .gtf, .gtf.gz, .gff3, .gff3.gz
-# - PLINK must be installed
 # ============================================================
 
 
@@ -42,12 +37,12 @@ bim_file = plink_prefix + ".bim"
 fam_file = plink_prefix + ".fam"
 bed_file = plink_prefix + ".bed"
 
-plink_exe = r"Plink\plink.exe"   # change if needed
+plink_exe = r"Plink\plink.exe"
 
 # rsID MyVariant settings
 USE_RSID_MYVARIANT = True
 RSID_BATCH_SIZE = 1000
-MAX_RSID_QUERIES = None   # set to an integer like 20000 if you want to cap
+MAX_RSID_QUERIES = None
 
 # position mapping settings
 USE_POSITION_MAPPING = True

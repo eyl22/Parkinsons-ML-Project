@@ -21,7 +21,7 @@ PROJECT_DIR = Path(r"D:\My code in VS\Parkinsons-ML-Project")
 GENOTYPE_FILE = PROJECT_DIR / "parkinsons_subtypes_with_snps.csv"
 SUBTYPE_FILE = PROJECT_DIR / "step3_patient_subtypes.csv"
 
-# NEW: use the lifted hg38 files
+# Lifted hg38 files
 VARIANT_TABLE_FILE = PROJECT_DIR / "hg38_liftover_outputs" / "variant_table_for_annotation_hg38.csv"
 VARIANT_MAPPING_FILE = PROJECT_DIR / "hg38_liftover_outputs" / "variant_table_for_annotation_hg19_to_hg38_mapping.csv"
 
@@ -37,10 +37,8 @@ TOP_VARIANTS_PER_SUBTYPE = 10
 ALPHAGENOME_INTERVAL_WIDTH = 131_072
 FDR_THRESHOLD = 0.10
 
-# Keep the same env var names you already have.
 API_KEY_ENV_PRIORITY = ["ALPHA_GENOME_API_KEY", "ALPHAGENOME_API_KEY"]
 
-# Modalities you wanted:
 # gene expression, splicing, chromatin accessibility, histone marks, TF binding
 SCORER_KEYS = [
     "RNA_SEQ",

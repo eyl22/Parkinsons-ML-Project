@@ -15,13 +15,10 @@ from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 warnings.filterwarnings('ignore')
 
 # ============================================================
-# STEP 5 (UPGRADED): REPRODUCIBILITY ANCHOR + CONSENSUS SUPPORT
+# STEP 5: REPRODUCIBILITY ANCHOR + CONSENSUS SUPPORT
 # ============================================================
-# Purpose:
-#   Make stability a central paper argument rather than a side check.
-#
 # Core logic:
-#   1) Use the uploaded Step 3 subtype labels as the formal reference system.
+#   1) Use the Step 3 subtype labels as the reference system.
 #   2) Compare two rediscovery tracks:
 #        - t-SNE + KMeans   (exact discovery-style rediscovery track)
 #        - PCA + KMeans     (formal robustness anchor track)
@@ -30,11 +27,6 @@ warnings.filterwarnings('ignore')
 #        - agreement with the reported Step 3 labels
 #        - preservation of pathway signatures
 #        - patient-level label support and "core" members
-#
-# Paper use:
-#   - Present t-SNE as the discovery view.
-#   - Present PCA as the reproducibility anchor.
-#   - Use the patient-level support and core-patient outputs downstream.
 # ============================================================
 
 # -------------------------------
@@ -50,7 +42,6 @@ label_col = os.environ.get('STEP5_LABEL_COL', 'Subtype')
 random_state = int(os.environ.get('STEP5_RANDOM_STATE', '123'))
 final_k = int(os.environ.get('STEP5_K', '3'))
 
-# Old Step 5 used these Step 3-style settings.
 tsne_n_components = int(os.environ.get('STEP5_TSNE_COMPONENTS', '3'))
 perplexity = float(os.environ.get('STEP5_TSNE_PERPLEXITY', '50.0'))
 pca_n_components = int(os.environ.get('STEP5_PCA_COMPONENTS', '10'))

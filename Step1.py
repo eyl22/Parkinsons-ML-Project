@@ -22,7 +22,7 @@ from mygene import MyGeneInfo
 #   1. Load patient x gene matrix
 #   2. Download / read Reactome pathway mapping files
 #   3. Convert NCBI gene IDs to gene symbols
-#   4. Match your genes to Reactome pathways
+#   4. Match genes to Reactome pathways
 #   5. Build patient x pathway burden matrix
 #   6. Clean pathway features:
 #        - remove very broad pathways
@@ -48,7 +48,6 @@ LOCAL_PATHWAYS_FILE = "ReactomePathways.txt"
 REACTOME_NCBI_ALL_LEVELS_URL = "https://reactome.org/download/current/NCBI2Reactome_All_Levels.txt"
 REACTOME_PATHWAYS_URL = "https://reactome.org/download/current/ReactomePathways.txt"
 
-# Keep pathways only if they match at least this many genes from your matrix
 MIN_MATCHED_GENES_PER_PATHWAY = 2
 
 # Optional: remove very broad pathways
@@ -299,7 +298,7 @@ print(final_mapping.head())
 
 
 # ============================================================
-# 8. MATCH TO YOUR GENE MATRIX
+# 8. MATCH TO THE GENE MATRIX
 # ============================================================
 
 matched_mapping = final_mapping[final_mapping["gene_symbol"].isin(gene_set)].copy()

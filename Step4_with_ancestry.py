@@ -2,8 +2,6 @@
 # STEP 4: CLINICAL UTILITY, OUTCOME PREDICTION,
 # STRONGER ANCESTRY-SENSITIVE VALIDATION,
 # AND INCREMENTAL PREDICTIVE VALUE TESTING
-# Updated to use new Step 2 + Step 3 outputs directly
-# Robust mixed-model version
 # ============================================================
 
 import os

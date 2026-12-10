@@ -3,7 +3,7 @@
 # Tests whether the discovered subtypes are stable or random.
 # ============================================================
 #
-# This version evaluates TWO stability tracks:
+# Stability tracks:
 #
 # TRACK A: Exact reported pipeline stability
 # - standardize pathway features
@@ -21,11 +21,6 @@
 # - compute pairwise ARI across runs on overlapping patients
 # - compare pathway signatures across runs
 #
-# Why do both?
-# - t-SNE + KMeans tests stability of the exact Step 3 style pipeline
-# - PCA + KMeans tests whether subtype structure is more robust in a
-#   more stable and paper-defensible reduced feature space
-#
 # Main outputs:
 # - per-run subtype assignments
 # - per-run pathway signatures
@@ -33,11 +28,6 @@
 # - centroid/pathway-signature similarity summaries
 # - patient co-clustering matrices
 # - plots for paper / supplement
-#
-# IMPORTANT:
-# - Final reported Step 3 solution used t-SNE + KMeans with k=4
-# - This script preserves that pipeline for one track
-# - The second track replaces direct KMeans with PCA + KMeans
 #
 # ============================================================
 
@@ -71,7 +61,7 @@ final_k_chosen = 3
 tsne_n_components_chosen = 3
 perplexity_chosen = 50.0
 
-# PCA settings for the new second track
+# PCA settings
 pca_n_components_chosen = 10
 
 # KMeans settings from Step 3

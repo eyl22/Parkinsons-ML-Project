@@ -6,7 +6,6 @@ from pathlib import Path
 # Final frozen choice: k = 3
 # ============================================================
 
-# Project root. Change this if your scripts/data live elsewhere.
 PROJECT_ROOT = Path(".")
 
 # Optional explicit Python executable. Leave as None to use the same Python
@@ -60,7 +59,6 @@ SCRIPTS = {
 
 # ----------------------------
 # Canonical file names
-# These are the names the frozen project should conceptually use.
 # ----------------------------
 CANONICAL_FILES = {
     # Step 1 outputs
@@ -93,9 +91,6 @@ CANONICAL_FILES = {
 
 # ----------------------------
 # Compatibility aliases
-# These are copies the runner can create so older scripts still run while you
-# transition everything to the canonical filenames above.
-#
 # Format: (source_filename, alias_filename)
 # ----------------------------
 COMPATIBILITY_ALIASES = [
